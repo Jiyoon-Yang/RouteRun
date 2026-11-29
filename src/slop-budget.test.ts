@@ -26,8 +26,8 @@ const BUDGET = [
     name: 'TMap 타이머',
     pattern: /set(Timeout|Interval)\(/g,
     dirs: ['src/components/tmap'],
-    max: 15,
-    fix: '고정 지연으로 타이밍을 맞추지 않는다. SDK·DOM 준비는 공용 대기 함수 하나로, 지도 상태는 TMap 이벤트(idle 등)로 기다린다. 이벤트가 정말 안 오면 재현 조건을 `shortcut:` 주석으로 남긴다',
+    max: 11,
+    fix: '고정 지연으로 타이밍을 맞추지 않는다. SDK·DOM 준비는 src/commons/utils/tmap/runtime.ts의 waitForTmap()으로, 지도 상태는 TMap 이벤트(idle 등)로 기다린다. 이벤트가 정말 안 오면 재현 조건을 `shortcut:` 주석으로 남긴다',
   },
 ];
 

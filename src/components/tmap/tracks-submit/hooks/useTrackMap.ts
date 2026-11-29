@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { useModal } from '@/commons/providers/modal/modal.provider';
-import type { TmapMapLike } from '@/commons/types/tmap';
+import type { TmapMap, TmapMarker } from '@/commons/utils/tmap/types';
 
 import { useTrackMapInitialization } from './useTrackMapInitialization';
 
@@ -22,10 +22,10 @@ export function useTrackMap({ onSaveTrack }: UseTrackMapParams = {}) {
   const [isSaving, setIsSaving] = useState(false);
   const { openModal } = useModal();
 
-  const mapRef = useRef<TmapMapLike | null>(null);
-  const markerRef = useRef<{ setMap: (map: unknown) => void } | null>(null);
+  const mapRef = useRef<TmapMap | null>(null);
+  const markerRef = useRef<TmapMarker | null>(null);
 
-  const setMapInstance = useCallback((map: TmapMapLike) => {
+  const setMapInstance = useCallback((map: TmapMap) => {
     mapRef.current = map;
   }, []);
 

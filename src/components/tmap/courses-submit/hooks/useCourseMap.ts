@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useModal } from '@/commons/providers/modal/modal.provider';
-import type { TmapCoordinate, TmapLatLngLike, TmapMapLike } from '@/commons/types/tmap';
+import type { TmapCoordinate } from '@/commons/types/tmap';
+import type { TmapLatLng, TmapMap } from '@/commons/utils/tmap/types';
 import { getPedestrianRoute } from '@/repositories/map.repository';
 
 import { useTmapMapInitialization } from './useTmapMapInitialization';
@@ -34,11 +35,11 @@ export function useCourseMap({ onSaveRoute }: UseCourseMapParams = {}) {
 
   const rawDistanceKmRef = useRef<number | null>(null);
   const lastRouteRef = useRef<Pick<SaveRoutePayload, 'pathData' | 'startPoint'> | null>(null);
-  const mapRef = useRef<TmapMapLike | null>(null);
+  const mapRef = useRef<TmapMap | null>(null);
   const isRoundTripRef = useRef(false);
   const pointsRef = useRef<TmapCoordinate[]>([]);
 
-  const setMapInstance = useCallback((map: TmapMapLike) => {
+  const setMapInstance = useCallback((map: TmapMap) => {
     mapRef.current = map;
   }, []);
 
@@ -52,7 +53,7 @@ export function useCourseMap({ onSaveRoute }: UseCourseMapParams = {}) {
   });
 
   const addPoint = useCallback(
-    (latLng: TmapLatLngLike) => {
+    (latLng: TmapLatLng) => {
       setErrorMessage(null);
       const coordinate = toCoordinate(latLng);
       if (!coordinate) return;

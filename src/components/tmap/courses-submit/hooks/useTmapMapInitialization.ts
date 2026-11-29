@@ -1,8 +1,9 @@
 import { useCallback, useRef } from 'react';
 
-import type { TmapCoordinate, TmapLatLngLike, TmapMapLike, TmapV3 } from '@/commons/types/tmap';
+import type { TmapCoordinate } from '@/commons/types/tmap';
 import { bindMapEvents } from '@/commons/utils/tmap/events';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import type { TmapLatLng, TmapMap, TmapV3API } from '@/commons/utils/tmap/types';
 
 import { extractLatLngFromVectorEvent, MAX_POINT_LENGTH, toCoordinate } from '../utils/courseMap';
 
@@ -11,7 +12,7 @@ import type { Dispatch, SetStateAction } from 'react';
 type UseTmapMapInitializationParams = {
   drawPointMarkers: (nextPoints: TmapCoordinate[]) => void;
   setErrorMessage: Dispatch<SetStateAction<string | null>>;
-  setMapInstance: (map: TmapMapLike) => void;
+  setMapInstance: (map: TmapMap) => void;
   setPoints: Dispatch<SetStateAction<TmapCoordinate[]>>;
 };
 
@@ -28,7 +29,7 @@ export function useTmapMapInitialization({
   const initializeMap = useCallback(
     (mapElementId: string, center: TmapCoordinate) => {
       if (isMapInitializedRef.current) return;
-      const Tmapv3 = getTmapv3Runtime() as TmapV3 | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       const mapElement = document.getElementById(mapElementId);
       if (!Tmapv3 || !mapElement) return;
 
@@ -45,9 +46,9 @@ export function useTmapMapInitialization({
       isMapInitializedRef.current = true;
 
       const clickListener = (event?: {
-        lngLat?: TmapLatLngLike;
-        latLng?: TmapLatLngLike;
-        _latLng?: TmapLatLngLike;
+        lngLat?: TmapLatLng;
+        latLng?: TmapLatLng;
+        _latLng?: TmapLatLng;
       }) => {
         const rawLatLng = extractLatLngFromVectorEvent(event);
         const nextCoordinate = rawLatLng ? toCoordinate(rawLatLng) : null;
@@ -76,12 +77,12 @@ export function useTmapMapInitialization({
       const bindClickListener = () => {
         if (isClickListenerBoundRef.current) return;
 
-        const mapLike = map as TmapMapLike & {
+        const mapLike = map as TmapMap & {
           on?: (eventName: string, callback: (event?: unknown) => void) => void;
           addListener?: (eventName: string, callback: (event?: unknown) => void) => void;
         };
 
-        const tmapv3WithEvent = Tmapv3 as TmapV3 & {
+        const tmapv3WithEvent = Tmapv3 as TmapV3API & {
           Event?: {
             addListener?: (
               target: object,
@@ -104,7 +105,7 @@ export function useTmapMapInitialization({
         }
       };
 
-      const mapLikeWithLoad = map as TmapMapLike & {
+      const mapLikeWithLoad = map as TmapMap & {
         on?: (eventName: string, callback: () => void) => void;
         addListener?: (eventName: string, callback: () => void) => void;
       };

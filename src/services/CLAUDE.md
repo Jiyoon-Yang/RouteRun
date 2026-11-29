@@ -1,6 +1,6 @@
 # Service 레이어
 
-Repository 결과를 **조합·가공·검증**하는 비즈니스 로직 계층. Supabase 쿼리는 두지 않는다(예외는 루트 CLAUDE.md).
+Repository 결과를 **조합·가공·검증**하는 비즈니스 로직 계층. Supabase 쿼리는 두지 않는다(ESLint가 막고, 기존 예외는 `.eslintrc.json`).
 
 ## 규칙
 

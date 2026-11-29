@@ -73,9 +73,42 @@
         "selector": "CallExpression[callee.property.name=/^(update|upsert|insert)$/] Property[key.value='likes_count']",
         "message": "likes_count는 DB 트리거(sync_route_likes_count/sync_track_likes_count)가 좋아요 행 insert·delete 때 갱신한다. RLS UPDATE가 작성자 본인만 허용해서 앱이 직접 쓰면 다른 사람의 좋아요가 반영되지 않는다. 좋아요 행만 upsert/delete하고 getRouteLikesCount/getTrackLikesCount로 읽기만 한다."
       }
+    ],
+    // 쿼리 위치 규칙: DB 쿼리는 src/repositories/에만 둔다. 허용·기존 예외는 아래 overrides에서 연다
+    // shortcut: 클라이언트 변수 이름이 `supabase`일 때만 잡는다(현재 전부 이 이름). 다른 이름이 생기면 no-restricted-syntax로 바꾼다
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "supabase",
+        "property": "from",
+        "message": "DB 쿼리는 src/repositories/에 함수로 만들고 여기서는 그 함수를 부른다. 클라이언트는 인자로 넘긴다. 같은 쿼리가 이미 있으면 재사용하고, .eslintrc.json의 기존 예외 목록에 파일을 늘리지 않는다."
+      },
+      {
+        "object": "supabase",
+        "property": "rpc",
+        "message": "DB 쿼리는 src/repositories/에 함수로 만들고 여기서는 그 함수를 부른다. 클라이언트는 인자로 넘긴다. 같은 쿼리가 이미 있으면 재사용하고, .eslintrc.json의 기존 예외 목록에 파일을 늘리지 않는다."
+      },
+      {
+        "object": "supabase",
+        "property": "storage",
+        "message": "Storage 호출은 src/repositories/storage.repository.ts에 함수로 만들고 여기서는 그 함수를 부른다. 클라이언트는 인자로 넘긴다."
+      }
     ]
   },
   "overrides": [
+    {
+      // 쿼리가 허용된 곳. "기존 예외"는 Repository 밖에서 쿼리하던 코드라 일부러 두고, 파일을 늘리지 않는다
+      "files": [
+        "src/repositories/**",
+        "src/**/*.test.ts",
+        // 기존 예외
+        "src/app/auth/callback/route.ts",
+        "src/services/course/courseLikeService.ts",
+        "src/services/track/trackLikeService.ts",
+        "src/commons/utils/storage.ts"
+      ],
+      "rules": { "no-restricted-properties": "off" }
+    },
     {
       // Supabase 클라이언트 생성이 허용된 곳: Page·Action·Route Handler·Providers·Repository·미들웨어
       // "기존 예외"는 Service/유틸이 직접 만들던 코드다. 여기에 파일을 늘리지 말고 클라이언트를 주입한다

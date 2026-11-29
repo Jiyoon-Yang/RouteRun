@@ -32,6 +32,8 @@ cd admin && npm run lint && npm run typecheck
 - **멈추는 곳은 `.claude/hooks/guard.sh`가 강제:** main 머지·push는 차단, 운영 Supabase·배포·`.env`·일회성 스크립트·CI 설정 수정은 확인. Supabase는 운영 DB 하나뿐이다
 - 어드민 테스트는 루트 `npm test`의 admin 프로젝트다. 어드민 `*.test.ts`는 Vercel 빌드에 vitest가 없어 어드민 tsconfig에서 뺐으므로 **타입 검사를 받지 않고**, 루트 vitest라 `next`가 루트(Next 14)로 풀릴 수 있으니 Next API를 mock해서 쓴다
 - 반복되는 실수는 이 문서에 설명을 늘리기보다 ESLint 규칙·타입·테스트로 막는 쪽을 먼저 고려한다
+- lint·테스트 실패 메시지가 이유와 고칠 방향을 담고 있다. 규칙을 끄거나 예외 목록을 늘리지 말고 메시지대로 고친다. `src/slop-budget.test.ts`(eslint-disable·`as unknown as`·TMap 타이머 개수 래칫)는 max를 올리지 않는다
+- 증상 자리에 타이머·재시도를 덧대기 전에 원인을 찾는다. 원인을 못 찾고 우회하면 `shortcut: <한계>, <언제 고칠지>` 주석을 남기고 PR에 적는다
 
 ## 아키텍처
 
@@ -45,10 +47,9 @@ cd admin && npm run lint && npm run typecheck
 클라이언트 조회: 훅 → Service/Repository (홈 지도 뷰포트, 좋아요 상태, TMap REST — 클라이언트 Supabase 사용)
 ```
 
-- **Repositories**: DB 쿼리(`.from`, `.rpc`, `.storage`)를 두는 곳. 새 쿼리는 반드시 여기에 둔다. 아래 예외 외에 Page·Component·Service·Action에 쿼리를 새로 쓰지 않는다
-  - 기존 예외(일부러 고치지 않는다): `courseLikeService`/`trackLikeService`의 좋아요 상태 조회, `commons/utils/storage.ts`의 이미지 업로드, `app/auth/callback/route.ts`의 `users.is_anonymous` 갱신, `auth.action.ts`의 계정 삭제(`deleteAccount`, 게스트 로그아웃·회원 탈퇴, Service Role Admin API)
+- **Repositories**: DB 쿼리(`.from`, `.rpc`, `.storage`)를 두는 곳. ESLint(`no-restricted-properties`, 양쪽 앱)가 그 밖의 `supabase.from/rpc/storage`를 막고, 기존 예외 파일 목록은 `.eslintrc.json`에 있다. 예외를 늘리지 않는다. 클라이언트 변수는 `supabase`로 이름 짓는다(규칙이 이 이름으로 잡는다)
 - **Supabase 클라이언트 생성과 `auth.getUser()` 세션 확인**은 Page·Action·Route Handler·`Providers`에서 해도 된다. 만든 클라이언트는 Service/Repository에 주입한다. ESLint(`.eslintrc.json`·`admin/eslint.config.mjs`의 `no-restricted-imports`)가 그 밖의 Supabase import를 막는다. 허용·기존 예외 파일 목록은 거기 있고, 예외를 늘리지 않는다
-  - 클라이언트 생성 기존 예외(일부러 고치지 않는다): 위 쿼리 예외의 `courseLikeService`·`trackLikeService`·`commons/utils/storage.ts`, 그리고 서버 클라이언트를 직접 만드는 `courseDetailService`·`trackDetailService`·`userService`
+  - 클라이언트 생성 기존 예외(일부러 고치지 않는다): `courseLikeService`·`trackLikeService`·`commons/utils/storage.ts`, 그리고 서버 클라이언트를 직접 만드는 `courseDetailService`·`trackDetailService`·`userService`
 - **Server Actions**: 인증, 코스·트랙 CRUD, 좋아요, 제보 등 mutation 처리. 조합·도메인 규칙이 없으면 Service 없이 Repository를 바로 불러도 된다(`createCourseAction`, 좋아요 토글)
 - **Services**: 여러 Repository 결과 조합, 도메인 규칙, View Model 변환
 - 레이어별 세부 규칙은 `src/actions/CLAUDE.md`, `src/services/CLAUDE.md`, `src/repositories/CLAUDE.md`
@@ -115,10 +116,8 @@ GA_ID=                           # 선택. GA4 측정 ID. Vercel Production에�
 - **스타일:** 컴포넌트별 CSS Modules; 인라인 스타일 금지. 색상·타이포그래피 등 상수는 `src/commons/constants/`에 위치.
 - **경로 별칭:** `@/*` → `src/*`
 - **컴포넌트:** 스토리 (`.stories.tsx`), 스타일 (`.module.css`), 컴포넌트 전용 훅을 같은 디렉토리에 위치.
-- **`console.log` 사용 금지** (ESLint 경고); `console.error/warn/info`는 허용.
 - **React Strict Mode** 비활성화 (`next.config.mjs`).
-- import 순서는 ESLint로 강제: 외부 → 내부 → 상대경로.
-- 위 `console.log`·import 순서 규칙은 서비스 앱(`.eslintrc.json`)에만 걸려 있다. 어드민(`admin/eslint.config.mjs`)은 next 기본 규칙뿐이니 같은 규칙을 손으로 지킨다.
+- `console.log` 금지·import 순서는 ESLint가 강제하고 lint는 경고도 실패로 본다(`--max-warnings 0`). 어드민은 import 순서 규칙이 아직 없으니(기존 위반 68건) 서비스 앱과 같은 순서로 쓴다.
 - `'use client'`는 상호작용이 필요한 가장 작은 컴포넌트에만 붙이고 상위로 끌어올리지 않는다.
 - **SVG:** `next.config.mjs` webpack 설정으로 `.svg`를 `import`로 사용 가능 (asset/resource로 처리됨).
 
@@ -136,5 +135,5 @@ GA_ID=                           # 선택. GA4 측정 ID. Vercel Production에�
 - **`likes_count`는 DB 트리거(`sync_route_likes_count`/`sync_track_likes_count`, SECURITY DEFINER)만 갱신한다:** routes·tracks UPDATE는 작성자 본인만 허용돼 앱 코드로 올리면 남의 글 좋아요가 반영되지 않던 버그가 있었다. 좋아요 Action은 카운트를 읽기만 하고, 직접 쓰는 코드는 ESLint가 막는다.
 - **`Providers` 이중 역할:** `src/commons/layout/providers.tsx`는 Provider 래핑 외에 익명 유저의 작성 횟수(`getUserRouteWriteCount` + `getUserTrackWriteCount`)를 병렬 집계한다. 익명 유저 관련 UI 게이팅 이슈 발생 시 이 컴포넌트를 먼저 확인.
 - **숨긴 코스·트랙(`is_hidden`)은 작성자 본인에게만 보인다:** 어드민이 숨기면 RLS SELECT 정책(`not is_hidden or user_id = auth.uid()`)이 다른 사용자에게서 뺀다. 작성자는 마이페이지·상세에서 계속 보므로, 여러 사람의 글을 보여 주는 목록 쿼리를 새로 만들면 `.eq('is_hidden', false)`를 직접 넣는다(홈 지도 `getHome*ByViewport`처럼).
-- **정지 유저는 코스·트랙 작성·수정, 좋아요, 제보를 못 한다:** 해당 Action이 세션 확인 직후 `userService.isSuspended`로 막고(확인 실패도 막음), routes·tracks INSERT/UPDATE·좋아요 INSERT/DELETE·`course_images` 업로드의 RESTRICTIVE RLS 정책이 REST 직접 호출을 막는다. 안내 문구 `SUSPENDED_MESSAGE`는 `commons/constants/messages.ts`에 있고, 좋아요 훅·업로드는 이 문구(업로드는 RLS 거부)로 정지를 알아본다. 새 쓰기 Action을 만들면 같은 검사를 넣고 `permission.test.ts`의 정지 목록에 추가한다. 삭제는 막지 않는다.
+- **정지 유저는 코스·트랙 작성·수정, 좋아요, 제보를 못 한다:** 해당 Action이 세션 확인 직후 `userService.isSuspended`로 막고(확인 실패도 막음), routes·tracks INSERT/UPDATE·좋아요 INSERT/DELETE·`course_images` 업로드의 RESTRICTIVE RLS 정책이 REST 직접 호출을 막는다. 안내 문구 `SUSPENDED_MESSAGE`는 `commons/constants/messages.ts`에 있고, 좋아요 훅·업로드는 이 문구(업로드는 RLS 거부)로 정지를 알아본다. `suspension-guard.test.ts`가 'use server' export 함수마다 `isSuspended` 호출이나 이유 붙은 예외를 요구한다. 새 쓰기 Action은 `permission.test.ts`의 정지 목록에도 추가한다. 삭제는 막지 않는다.
 - **routes·tracks UPDATE는 컬럼 단위로만 허용한다:** 작성자가 REST로 `is_hidden`을 풀지 못하게 `authenticated`에 `title, description, image_urls, updated_at`만 grant했다. 수정 화면에서 바꾸는 컬럼을 늘리면 마이그레이션으로 grant도 추가해야 한다(안 하면 `permission denied`).

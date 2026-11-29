@@ -37,26 +37,32 @@ const context = await chromium.launchPersistentContext(
     args: ['--disable-blink-features=AutomationControlled'],
   },
 );
-const page = context.pages()[0] ?? (await context.newPage());
-// 프로필에 남은 다른 앱의 localhost 세션으로 /login을 바로 지나쳐 엉뚱한 세션을 저장하지 않게 지운다(구글 쿠키는 둔다)
-await context.clearCookies({ domain: 'localhost' });
-await page.goto(loginUrl);
-console.info('열린 브라우저에서 로그인하세요. 로그인 화면을 벗어나면 저장합니다(5분 대기).');
-console.info('사용자 앱은 구글 로그인만 쓴다. 게스트 로그인은 운영 DB에 계정을 새로 만든다.');
+// 시간 초과 등으로 중간에 실패해도 Chrome 창이 남지 않게 닫는다
+try {
+  const page = context.pages()[0] ?? (await context.newPage());
+  // 프로필에 남은 다른 앱의 localhost 세션으로 /login을 바로 지나쳐 엉뚱한 세션을 저장하지 않게 지운다(구글 쿠키는 둔다)
+  await context.clearCookies({ domain: 'localhost' });
+  await page.goto(loginUrl);
+  console.info('열린 브라우저에서 로그인하세요. 로그인 화면을 벗어나면 저장합니다(5분 대기).');
+  console.info('사용자 앱은 구글 로그인만 쓴다. 게스트 로그인은 운영 DB에 계정을 새로 만든다.');
 
-const { origin } = new URL(loginUrl);
-// OAuth 중에는 다른 도메인·/auth/callback을 거친다. 앱으로 돌아와 /login·/auth 밖에 도착하면 로그인 완료로 본다
-await page.waitForURL(
-  (url) => url.origin === origin && !/^\/(login|auth)(\/|$)/.test(url.pathname),
-  { timeout: 5 * 60_000 },
-);
-await page.waitForLoadState('networkidle');
+  const { origin } = new URL(loginUrl);
+  // OAuth 중에는 다른 도메인·/auth/callback을 거친다. 앱으로 돌아와 /login·/auth 밖에 도착하면 로그인 완료로 본다
+  await page.waitForURL(
+    (url) => url.origin === origin && !/^\/(login|auth)(\/|$)/.test(url.pathname),
+    { timeout: 5 * 60_000 },
+  );
+  await page.waitForLoadState('networkidle');
 
-// 프로필에는 구글 계정 쿠키도 있다. 새면 계정이 위험하니 앱(localhost) 쿠키만 남긴다
-const state = await context.storageState();
-state.cookies = state.cookies.filter((cookie) => cookie.domain === 'localhost');
-state.origins = state.origins.filter(({ origin: o }) => new URL(o).hostname === 'localhost');
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify(state, null, 2), { mode: 0o600 });
-console.info(`저장: ${out}`);
-await context.close();
+  // 프로필에는 구글 계정 쿠키도 있다. 새면 계정이 위험하니 앱(localhost) 쿠키만 남긴다
+  const state = await context.storageState();
+  state.cookies = state.cookies.filter((cookie) => cookie.domain === 'localhost');
+  state.origins = state.origins.filter(({ origin: o }) => new URL(o).hostname === 'localhost');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, JSON.stringify(state, null, 2), { mode: 0o600 });
+  // mode는 새 파일에만 적용된다. 덮어쓴 기존 파일도 본인만 읽게 맞춘다
+  fs.chmodSync(out, 0o600);
+  console.info(`저장: ${out}`);
+} finally {
+  await context.close();
+}

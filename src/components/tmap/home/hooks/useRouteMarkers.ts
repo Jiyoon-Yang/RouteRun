@@ -44,11 +44,9 @@ type UseRouteMarkersParams = {
   markerVisibilityTimerRef: MutableRefObject<number | null>;
   trackMarkersRef: MutableRefObject<TmapMarker[]>;
   getTmapv3: () => TmapV3API | undefined;
-  tryReadMarkerAttachedMap: (marker: unknown) => unknown;
   tryReadSdkLatLngFromMarker: (marker: TmapMarker) => { lat: number; lng: number } | null;
   roundCoordForLog: (n: number) => number;
   isMarkerCoordDebugEnabled: () => boolean;
-  isMarkerLifecycleDebugEnabled: () => boolean;
   bottomSheetVisibleHeightRef: MutableRefObject<number>;
   onCourseMarkerClick?: (courseId: string, route: Route) => void;
   setMarkerHoverCursor: (isHover: boolean) => void;
@@ -84,11 +82,9 @@ export function useRouteMarkers({
   markerVisibilityTimerRef,
   trackMarkersRef,
   getTmapv3,
-  tryReadMarkerAttachedMap,
   tryReadSdkLatLngFromMarker,
   roundCoordForLog,
   isMarkerCoordDebugEnabled,
-  isMarkerLifecycleDebugEnabled,
   // bottomSheetVisibleHeightRef,
   onCourseMarkerClick,
   setMarkerHoverCursor,
@@ -153,78 +149,19 @@ export function useRouteMarkers({
     ],
   );
 
-  const logRouteMarkerAttachSnapshot = useCallback(
-    (map: TmapMap | null, _phase: string) => {
-      if (!isMarkerLifecycleDebugEnabled()) return;
-      const targetMap = map ?? mapRef.current;
-      let _routeMarkersAttachedToMap = 0;
-      const sample: Record<string, unknown>[] = [];
-      routeMarkerMapRef.current.forEach((entry, routeId) => {
-        const sdkMap = tryReadMarkerAttachedMap(entry.marker);
-        const markerOnTarget = sdkMap != null && sdkMap === targetMap;
-        if (markerOnTarget) _routeMarkersAttachedToMap += 1;
-
-        let iconProbe: boolean | string = 'no-element';
-        const el = entry.marker.getElement?.();
-        if (el instanceof HTMLElement) {
-          const img = el.querySelector('img');
-          iconProbe = img ? img.complete && img.naturalHeight > 0 : 'no-img';
-        }
-
-        if (sample.length < 8) {
-          sample.push({
-            id: `${routeId.slice(0, 10)}…`,
-            entryVisible: entry.isVisible,
-            markerOnTargetMap: markerOnTarget,
-            getMapOrMap: sdkMap != null,
-            iconOk: iconProbe,
-          });
-        }
-      });
-
-      const cluster = routeMarkerClusterRef.current as unknown as {
-        getMarkers?: () => unknown[];
-        markers?: unknown[];
-      } | null;
-      let _clusterMarkerCount: number | null = null;
-      if (cluster && typeof cluster.getMarkers === 'function') {
-        try {
-          _clusterMarkerCount = cluster.getMarkers()?.length ?? null;
-        } catch {
-          _clusterMarkerCount = null;
-        }
-      } else if (cluster && Array.isArray(cluster.markers)) {
-        _clusterMarkerCount = cluster.markers.length;
-      }
-    },
-    [
-      // bottomSheetVisibleHeightRef,
-      isMarkerLifecycleDebugEnabled,
-      mapRef,
-      routeMarkerClusterRef,
-      routeMarkerMapRef,
-      tryReadMarkerAttachedMap,
-    ],
-  );
-
   const tearDownRouteMarkerCluster = useCallback(() => {
     const cluster = routeMarkerClusterRef.current;
     if (!cluster) return;
-    const clusterLoose = cluster as unknown as {
-      clearMarkers?: () => void;
-      setMap?: (m: unknown) => void;
-      removeMarkers?: () => void;
-    };
-    if (typeof clusterLoose.clearMarkers === 'function') {
+    if (typeof cluster.clearMarkers === 'function') {
       try {
-        clusterLoose.clearMarkers();
+        cluster.clearMarkers();
       } catch {
         /* noop */
       }
     }
-    if (typeof clusterLoose.removeMarkers === 'function') {
+    if (typeof cluster.removeMarkers === 'function') {
       try {
-        clusterLoose.removeMarkers();
+        cluster.removeMarkers();
       } catch {
         /* noop */
       }
@@ -348,9 +285,8 @@ export function useRouteMarkers({
   const syncMarkerVisibilityByViewport = useCallback(
     (map: TmapMap) => {
       syncRouteMarkersDisplayForZoom(map);
-      logRouteMarkerAttachSnapshot(map, 'after syncRouteMarkersDisplayForZoom');
     },
-    [logRouteMarkerAttachSnapshot, syncRouteMarkersDisplayForZoom],
+    [syncRouteMarkersDisplayForZoom],
   );
 
   const scheduleMarkerVisibilitySync = useCallback(
@@ -672,14 +608,12 @@ export function useRouteMarkers({
       if (clusterStructureChanged) routeMarkerClusterGenerationRef.current += 1;
       routesSyncSigRef.current = buildRoutesSyncSignature(nextRoutes);
       syncRouteMarkersDisplayForZoom(map);
-      logRouteMarkerAttachSnapshot(map, 'syncRouteMarkers 종료 직후');
     },
     [
       attachRouteMarkerListeners,
       createRouteMarker,
       getTmapv3,
       isTmapRouteMarkerClusterLoaded,
-      logRouteMarkerAttachSnapshot,
       routeMarkerClusterGenerationRef,
       routeMarkerMapRef,
       routesSyncSigRef,

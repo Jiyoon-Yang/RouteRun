@@ -1,8 +1,8 @@
 import { useCallback, useRef } from 'react';
 
-import type { TmapMapLike, TmapV3 } from '@/commons/types/tmap';
 import { bindMapEvents } from '@/commons/utils/tmap/events';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import type { TmapMap, TmapMarker } from '@/commons/utils/tmap/types';
 import {
   extractLatLngFromVectorEvent,
   toCoordinate,
@@ -13,9 +13,9 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 const TRACK_MARKER_ICON = '/assets/icons/courses-marker/marker_gray.png';
 
 type UseTrackMapInitializationParams = {
-  setMapInstance: (map: TmapMapLike) => void;
+  setMapInstance: (map: TmapMap) => void;
   setTrackPoint: Dispatch<SetStateAction<{ lat: number; lng: number } | null>>;
-  markerRef: MutableRefObject<{ setMap: (map: unknown) => void } | null>;
+  markerRef: MutableRefObject<TmapMarker | null>;
 };
 
 export function useTrackMapInitialization({
@@ -26,12 +26,12 @@ export function useTrackMapInitialization({
   const isMapInitializedRef = useRef(false);
   const isClickListenerBoundRef = useRef(false);
   const lastClickSignatureRef = useRef<string | null>(null);
-  const mapInstanceRef = useRef<TmapMapLike | null>(null);
+  const mapInstanceRef = useRef<TmapMap | null>(null);
 
   const initializeMap = useCallback(
     (mapElementId: string, center: { lat: number; lng: number }) => {
       if (isMapInitializedRef.current) return;
-      const Tmapv3 = getTmapv3Runtime() as TmapV3 | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       const mapElement = document.getElementById(mapElementId);
       if (!Tmapv3 || !mapElement) return;
 
@@ -68,11 +68,7 @@ export function useTrackMapInitialization({
           markerRef.current = null;
         }
 
-        const marker = new (
-          Tmapv3 as unknown as {
-            Marker: new (opts: Record<string, unknown>) => { setMap: (m: unknown) => void };
-          }
-        ).Marker({
+        const marker = new Tmapv3.Marker({
           position: new Tmapv3.LatLng(coord.lat, coord.lng),
           icon: TRACK_MARKER_ICON,
           map,
@@ -84,44 +80,21 @@ export function useTrackMapInitialization({
       const bindClickListener = () => {
         if (isClickListenerBoundRef.current) return;
 
-        const mapLike = map as TmapMapLike & {
-          on?: (eventName: string, callback: (event?: unknown) => void) => void;
-          addListener?: (eventName: string, callback: (event?: unknown) => void) => void;
-        };
-
-        const tmapv3WithEvent = Tmapv3 as TmapV3 & {
-          Event?: {
-            addListener?: (
-              target: object,
-              eventName: string,
-              callback: (event?: unknown) => void,
-            ) => void;
-          };
-        };
-
-        if (typeof mapLike.on === 'function' || typeof mapLike.addListener === 'function') {
-          bindMapEvents(mapLike, ['click', 'Click'], clickListener as () => void);
+        if (typeof map.on === 'function' || typeof map.addListener === 'function') {
+          bindMapEvents(map, ['click', 'Click'], clickListener);
           isClickListenerBoundRef.current = true;
           return;
         }
 
-        if (tmapv3WithEvent.Event?.addListener) {
-          tmapv3WithEvent.Event.addListener(map as object, 'click', clickListener);
-          tmapv3WithEvent.Event.addListener(map as object, 'Click', clickListener);
+        if (Tmapv3.Event?.addListener) {
+          Tmapv3.Event.addListener(map, 'click', clickListener);
+          Tmapv3.Event.addListener(map, 'Click', clickListener);
           isClickListenerBoundRef.current = true;
         }
       };
 
-      const mapLikeWithLoad = map as TmapMapLike & {
-        on?: (eventName: string, callback: () => void) => void;
-        addListener?: (eventName: string, callback: () => void) => void;
-      };
-
-      if (
-        typeof mapLikeWithLoad.on === 'function' ||
-        typeof mapLikeWithLoad.addListener === 'function'
-      ) {
-        bindMapEvents(mapLikeWithLoad, ['load'], bindClickListener);
+      if (typeof map.on === 'function' || typeof map.addListener === 'function') {
+        bindMapEvents(map, ['load'], bindClickListener);
       }
 
       bindClickListener();

@@ -1,14 +1,15 @@
 import { useCallback, useRef } from 'react';
 
-import type { TmapCoordinate, TmapMapLike, TmapMarkerLike, TmapV3 } from '@/commons/types/tmap';
+import type { TmapCoordinate } from '@/commons/types/tmap';
 import { getCourseSubmitMarkerIconUrl } from '@/commons/utils/marker/waypoint-marker';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import type { TmapMap, TmapMarker } from '@/commons/utils/tmap/types';
 
 import type { RefObject } from 'react';
 
-export function useTmapOverlays(mapRef: RefObject<TmapMapLike | null>) {
-  const markerRefs = useRef<TmapMarkerLike[]>([]);
-  const polylineRef = useRef<{ setMap: (map: TmapMapLike | null) => void } | null>(null);
+export function useTmapOverlays(mapRef: RefObject<TmapMap | null>) {
+  const markerRefs = useRef<TmapMarker[]>([]);
+  const polylineRef = useRef<{ setMap: (map: TmapMap | null) => void } | null>(null);
 
   const clearMarkers = useCallback(() => {
     markerRefs.current.forEach((marker) => marker.setMap(null));
@@ -17,7 +18,7 @@ export function useTmapOverlays(mapRef: RefObject<TmapMapLike | null>) {
 
   const drawPointMarkers = useCallback(
     (nextPoints: TmapCoordinate[]) => {
-      const Tmapv3 = getTmapv3Runtime() as TmapV3 | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       const map = mapRef.current;
       if (!Tmapv3 || !map) return;
 
@@ -45,7 +46,7 @@ export function useTmapOverlays(mapRef: RefObject<TmapMapLike | null>) {
 
   const drawRoutePolyline = useCallback(
     (path: TmapCoordinate[]) => {
-      const Tmapv3 = getTmapv3Runtime() as TmapV3 | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       const map = mapRef.current;
       if (!Tmapv3 || !map) return;
 

@@ -1,8 +1,9 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { CONTENT_PAGE_SIZE, REGION_GROUPS } from "@/commons/constants/content"
 import type { ContentFilters } from "@/commons/types/admin"
 import type { ContentTable } from "@/repositories/dashboard.repository"
+
+import type { SupabaseClient } from "@supabase/supabase-js"
 
 export type ContentRow = {
   id: string

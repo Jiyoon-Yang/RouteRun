@@ -87,9 +87,7 @@ function fitRouteInVisibleArea({
         ? ROUTE_POLYLINE_FIT_PADDING_PROFILE.tablet
         : ROUTE_POLYLINE_FIT_PADDING_PROFILE.desktop;
 
-  const LatLngBounds = (
-    Tmapv3 as unknown as { LatLngBounds?: new (sw: unknown, ne: unknown) => unknown }
-  ).LatLngBounds;
+  const LatLngBounds = Tmapv3.LatLngBounds;
 
   const mapElement = document.getElementById(mapContainerId);
   const mapHeightPx = mapElement?.clientHeight ?? 0;

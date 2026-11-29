@@ -10,6 +10,18 @@ export type TmapLatLng = {
   lngValue?: number;
 };
 
+/** 지도 클릭 등 이벤트로 넘어오는 지점 */
+export type TmapPointLike = {
+  _type?: string;
+  _geometryType?: string;
+  geometry?: {
+    type?: string;
+    coordinates?: number[][] | number[][][];
+  };
+  _latLng?: TmapLatLng;
+  latLng?: TmapLatLng;
+};
+
 export type TmapLatLngBoundsLike = {
   getNorthEast?: () => TmapLatLng;
   getSouthWest?: () => TmapLatLng;
@@ -25,7 +37,9 @@ export type TmapMap = {
   zoomIn?: () => void;
   zoomOut?: () => void;
   addListener?: (eventName: string, callback: () => void) => void;
-  on?: (eventName: string, callback: () => void) => void;
+  on?: (eventName: string, callback: (event?: TmapPointLike) => void) => void;
+  off?: (eventName: string, callback: () => void) => void;
+  destroy?: () => void;
   resize?: () => void;
   getBounds?: () => TmapLatLngBoundsLike | null | undefined;
   fitBounds?: (...args: unknown[]) => void;
@@ -51,6 +65,9 @@ export type TmapPolyline = {
 export type TmapMarkerCluster = {
   setMap?: (map: TmapMap | null) => void;
   clearMarkers?: () => void;
+  removeMarkers?: () => void;
+  getMarkers?: () => unknown[];
+  markers?: unknown[];
 };
 
 export type TmapV3API = {
@@ -58,6 +75,7 @@ export type TmapV3API = {
   LatLng: new (lat: number, lng: number) => TmapLatLng;
   Size: new (width: number, height: number) => unknown;
   Point?: new (x: number, y: number) => unknown;
+  LatLngBounds?: new (southWest: TmapLatLng, northEast: TmapLatLng) => unknown;
   Marker: new (options: Record<string, unknown>) => TmapMarker;
   Polyline: new (options: Record<string, unknown>) => TmapPolyline;
   extension?: {
@@ -73,10 +91,10 @@ export type TmapV3API = {
     }) => TmapMarkerCluster;
   };
   event?: {
-    addListener?: (target: TmapMarker, eventName: string, callback: () => void) => void;
+    addListener?: (target: TmapMarker | TmapMap, eventName: string, callback: () => void) => void;
   };
   Event?: {
-    addListener?: (target: TmapMarker, eventName: string, callback: () => void) => void;
+    addListener?: (target: TmapMarker | TmapMap, eventName: string, callback: () => void) => void;
   };
 };
 

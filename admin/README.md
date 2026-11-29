@@ -28,7 +28,7 @@ src/
 │   ├── constants/           nav.ts(사이드바 메뉴), labels.ts(상태·유형 표시명)
 │   ├── types/admin.ts       도메인 타입
 │   ├── utils/format.ts      날짜·거리·숫자 표시
-│   ├── hooks/               use-mobile (shadcn 생성)
+│   ├── hooks/               use-mobile (shadcn 생성), use-debounced-query (검색 입력 debounce)
 │   └── providers/theme/     다크 모드
 └── lib/utils.ts             cn. clsx + tailwind-merge 대신 `cn` 패키지(shadcn-ui/cn)를 앱 생성 때부터 사용. Node 22 이상 필요
 ```

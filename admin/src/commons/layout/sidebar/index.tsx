@@ -1,10 +1,9 @@
 "use client"
 
+import { FootprintsIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { FootprintsIcon } from "lucide-react"
 
-import { NavUser } from "@/commons/layout/sidebar/nav-user"
 import {
   Sidebar,
   SidebarContent,
@@ -20,6 +19,7 @@ import {
 } from "@/commons/components/ui/sidebar"
 import { NAV_GROUPS, isActive } from "@/commons/constants/nav"
 import { usePendingReportCount } from "@/commons/layout/sidebar/hooks/use-pending-report-count"
+import { NavUser } from "@/commons/layout/sidebar/nav-user"
 
 export function AppSidebar({
   email,

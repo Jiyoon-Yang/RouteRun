@@ -50,7 +50,42 @@ const eslintConfig = defineConfig([
         ...serviceRoleEnvSelectors,
         ...likesCountSelectors,
       ],
+      // 쿼리 위치 규칙. shortcut: 클라이언트 변수 이름이 `supabase`일 때만 잡는다(현재 전부 이 이름)
+      "no-restricted-properties": [
+        "error",
+        ...["from", "rpc", "storage"].map((property) => ({
+          object: "supabase",
+          property,
+          message:
+            "DB·Storage 쿼리는 src/repositories/에 함수로 만들고 Service(또는 Action)에서 클라이언트를 넘겨 부른다. 같은 쿼리가 이미 있으면 재사용한다.",
+        })),
+      ],
+      "no-console": ["error", { allow: ["warn", "error", "info"] }],
+      // 사용자 앱(.eslintrc.json)과 같은 순서: 외부 → 내부(@/) → 상대경로
+      "import/order": [
+        "error",
+        {
+          groups: [
+            "builtin",
+            "external",
+            "internal",
+            ["parent", "sibling"],
+            "index",
+            "object",
+            "type",
+          ],
+          pathGroups: [
+            { pattern: "@/**", group: "internal", position: "after" },
+          ],
+          "newlines-between": "always",
+          alphabetize: { order: "asc", caseInsensitive: true },
+        },
+      ],
     },
+  },
+  {
+    files: ["src/repositories/**", "src/**/*.test.ts"],
+    rules: { "no-restricted-properties": "off" },
   },
   {
     // Action·Service는 src/lib/supabase 팩토리로만 클라이언트를 만든다(키 읽기·server-only를 한 곳에 모으기 위해)

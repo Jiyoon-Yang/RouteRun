@@ -1,8 +1,9 @@
 import { useCallback, useRef } from 'react';
 
-import type { TmapCoordinate, TmapLatLngLike, TmapMapLike, TmapV3 } from '@/commons/types/tmap';
+import type { TmapCoordinate } from '@/commons/types/tmap';
 import { bindMapEvents } from '@/commons/utils/tmap/events';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import type { TmapLatLng, TmapMap } from '@/commons/utils/tmap/types';
 
 import { extractLatLngFromVectorEvent, MAX_POINT_LENGTH, toCoordinate } from '../utils/courseMap';
 
@@ -11,7 +12,7 @@ import type { Dispatch, SetStateAction } from 'react';
 type UseTmapMapInitializationParams = {
   drawPointMarkers: (nextPoints: TmapCoordinate[]) => void;
   setErrorMessage: Dispatch<SetStateAction<string | null>>;
-  setMapInstance: (map: TmapMapLike) => void;
+  setMapInstance: (map: TmapMap) => void;
   setPoints: Dispatch<SetStateAction<TmapCoordinate[]>>;
 };
 
@@ -28,7 +29,7 @@ export function useTmapMapInitialization({
   const initializeMap = useCallback(
     (mapElementId: string, center: TmapCoordinate) => {
       if (isMapInitializedRef.current) return;
-      const Tmapv3 = getTmapv3Runtime() as TmapV3 | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       const mapElement = document.getElementById(mapElementId);
       if (!Tmapv3 || !mapElement) return;
 
@@ -45,9 +46,9 @@ export function useTmapMapInitialization({
       isMapInitializedRef.current = true;
 
       const clickListener = (event?: {
-        lngLat?: TmapLatLngLike;
-        latLng?: TmapLatLngLike;
-        _latLng?: TmapLatLngLike;
+        lngLat?: TmapLatLng;
+        latLng?: TmapLatLng;
+        _latLng?: TmapLatLng;
       }) => {
         const rawLatLng = extractLatLngFromVectorEvent(event);
         const nextCoordinate = rawLatLng ? toCoordinate(rawLatLng) : null;
@@ -71,49 +72,24 @@ export function useTmapMapInitialization({
         });
       };
 
-      const clickListenerUnknown = clickListener as (event?: unknown) => void;
-
       const bindClickListener = () => {
         if (isClickListenerBoundRef.current) return;
 
-        const mapLike = map as TmapMapLike & {
-          on?: (eventName: string, callback: (event?: unknown) => void) => void;
-          addListener?: (eventName: string, callback: (event?: unknown) => void) => void;
-        };
-
-        const tmapv3WithEvent = Tmapv3 as TmapV3 & {
-          Event?: {
-            addListener?: (
-              target: object,
-              eventName: string,
-              callback: (event?: unknown) => void,
-            ) => void;
-          };
-        };
-
-        if (typeof mapLike.on === 'function' || typeof mapLike.addListener === 'function') {
-          bindMapEvents(mapLike, ['click', 'Click'], clickListenerUnknown as () => void);
+        if (typeof map.on === 'function' || typeof map.addListener === 'function') {
+          bindMapEvents(map, ['click', 'Click'], clickListener);
           isClickListenerBoundRef.current = true;
           return;
         }
 
-        if (tmapv3WithEvent.Event?.addListener) {
-          tmapv3WithEvent.Event.addListener(map as object, 'click', clickListenerUnknown);
-          tmapv3WithEvent.Event.addListener(map as object, 'Click', clickListenerUnknown);
+        if (Tmapv3.Event?.addListener) {
+          Tmapv3.Event.addListener(map, 'click', clickListener);
+          Tmapv3.Event.addListener(map, 'Click', clickListener);
           isClickListenerBoundRef.current = true;
         }
       };
 
-      const mapLikeWithLoad = map as TmapMapLike & {
-        on?: (eventName: string, callback: () => void) => void;
-        addListener?: (eventName: string, callback: () => void) => void;
-      };
-
-      if (
-        typeof mapLikeWithLoad.on === 'function' ||
-        typeof mapLikeWithLoad.addListener === 'function'
-      ) {
-        bindMapEvents(mapLikeWithLoad, ['load'], bindClickListener);
+      if (typeof map.on === 'function' || typeof map.addListener === 'function') {
+        bindMapEvents(map, ['load'], bindClickListener);
       }
 
       bindClickListener();

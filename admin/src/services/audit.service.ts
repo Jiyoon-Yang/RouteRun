@@ -1,7 +1,7 @@
 import type { AuditFilters, AuditList } from "@/commons/types/admin"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { fetchAdminIds } from "@/repositories/admin.repository"
 import { fetchAdminLogs } from "@/repositories/admin-log.repository"
+import { fetchAdminIds } from "@/repositories/admin.repository"
 import { fetchAuthUser } from "@/repositories/user.repository"
 
 /** 조건에 맞는 작업 기록 한 페이지와 관리자 이메일. Service Role로 읽으므로 호출 전에 `requireAdmin()`을 거친다. */

@@ -38,20 +38,6 @@ function isMarkerLifecycleDebugEnabled(): boolean {
   return flag === '1';
 }
 
-/** SDK 마커가 현재 어떤 map 인스턴스에 붙었는지(가능할 때만) */
-function tryReadMarkerAttachedMap(marker: unknown): unknown {
-  if (!marker || typeof marker !== 'object') return undefined;
-  const candidate = marker as { getMap?: () => unknown; map?: unknown };
-  if (typeof candidate.getMap === 'function') {
-    try {
-      return candidate.getMap();
-    } catch {
-      return undefined;
-    }
-  }
-  return candidate.map;
-}
-
 /** routes props 동일 여부 판별용 (참조가 바뀌어도 내용 같으면 syncRouteMarkers 스킵) */
 function buildRoutesSyncSignature(routes: Route[]): string {
   return routes
@@ -294,11 +280,9 @@ export function TmapHome({
     selectedRouteIdRef,
     markerVisibilityTimerRef,
     getTmapv3: getTmapv3Runtime,
-    tryReadMarkerAttachedMap,
     tryReadSdkLatLngFromMarker,
     roundCoordForLog,
     isMarkerCoordDebugEnabled,
-    isMarkerLifecycleDebugEnabled,
     bottomSheetVisibleHeightRef,
     onCourseMarkerClick,
     setMarkerHoverCursor,
@@ -426,9 +410,7 @@ export function TmapHome({
 
       const southWest = new Tmapv3.LatLng(viewport.southWestLat, viewport.southWestLng);
       const northEast = new Tmapv3.LatLng(viewport.northEastLat, viewport.northEastLng);
-      const LatLngBounds = (
-        Tmapv3 as unknown as { LatLngBounds?: new (sw: unknown, ne: unknown) => unknown }
-      ).LatLngBounds;
+      const LatLngBounds = Tmapv3.LatLngBounds;
 
       if (typeof LatLngBounds === 'function') {
         const bounds = new LatLngBounds(southWest, northEast);

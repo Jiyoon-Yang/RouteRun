@@ -1,8 +1,9 @@
-import type { TmapCoordinate, TmapLatLngLike } from '@/commons/types/tmap';
+import type { TmapCoordinate } from '@/commons/types/tmap';
+import type { TmapLatLng } from '@/commons/utils/tmap/types';
 
 export const MAX_POINT_LENGTH = 7;
 
-export function toCoordinate(latLng: TmapLatLngLike): TmapCoordinate | null {
+export function toCoordinate(latLng: TmapLatLng): TmapCoordinate | null {
   const lat =
     typeof latLng.lat === 'function'
       ? latLng.lat()
@@ -15,7 +16,7 @@ export function toCoordinate(latLng: TmapLatLngLike): TmapCoordinate | null {
   return { lat, lng };
 }
 
-export function extractLatLngFromVectorEvent(event: unknown): TmapLatLngLike | null {
+export function extractLatLngFromVectorEvent(event: unknown): TmapLatLng | null {
   if (!event || typeof event !== 'object') return null;
 
   const eventObject = event as Record<string, unknown>;
@@ -35,8 +36,8 @@ export function extractLatLngFromVectorEvent(event: unknown): TmapLatLngLike | n
 
   for (const candidate of candidates) {
     if (!candidate || typeof candidate !== 'object') continue;
-    const coordinate = toCoordinate(candidate as TmapLatLngLike);
-    if (coordinate) return candidate as TmapLatLngLike;
+    const coordinate = toCoordinate(candidate as TmapLatLng);
+    if (coordinate) return candidate as TmapLatLng;
   }
 
   return null;

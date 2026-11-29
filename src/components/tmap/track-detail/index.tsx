@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 
 import type { Track } from '@/commons/types/routerun';
-import type { TmapV3 } from '@/commons/types/tmap';
 import { sanitizeDomIdSegment } from '@/commons/utils/route/path-parser';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import type { TmapMap, TmapMarker } from '@/commons/utils/tmap/types';
 
 import styles from './styles.module.css';
 
@@ -16,18 +16,14 @@ type TmapTrackDetailProps = {
   mapLabel?: string;
 };
 
-type MapDetachableOverlay = {
-  setMap: (map: unknown | null) => void;
-};
-
 export function TmapTrackDetail({ track, mapLabel }: TmapTrackDetailProps) {
   const mapContainerId = useMemo(
     () => `track-detail-map-${sanitizeDomIdSegment(track.id)}`,
     [track.id],
   );
 
-  const mapRef = useRef<unknown | null>(null);
-  const markerRef = useRef<MapDetachableOverlay | null>(null);
+  const mapRef = useRef<TmapMap | null>(null);
+  const markerRef = useRef<TmapMarker | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,7 +32,7 @@ export function TmapTrackDetail({ track, mapLabel }: TmapTrackDetailProps) {
     const tryMountMap = () => {
       if (cancelled) return;
       const rootElement = document.getElementById(mapContainerId);
-      const Tmapv3 = getTmapv3Runtime() as TmapV3 | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       if (!rootElement || !Tmapv3) {
         pollTimer = window.setTimeout(tryMountMap, 120);
         return;
@@ -57,7 +53,7 @@ export function TmapTrackDetail({ track, mapLabel }: TmapTrackDetailProps) {
         position: new Tmapv3.LatLng(track.start_lat, track.start_lng),
         icon: TRACK_MARKER_ICON,
         map: mapInstance,
-      }) as unknown as MapDetachableOverlay;
+      });
 
       markerRef.current = marker;
     };
@@ -77,7 +73,7 @@ export function TmapTrackDetail({ track, mapLabel }: TmapTrackDetailProps) {
         markerRef.current = null;
       }
 
-      const mapInstance = mapRef.current as { destroy?: () => void } | null;
+      const mapInstance = mapRef.current;
       if (mapInstance) {
         try {
           mapInstance.destroy?.();

@@ -7,7 +7,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Route } from '@/commons/types/routerun';
-import type { TmapV3 } from '@/commons/types/tmap';
 import { getCourseSubmitMarkerIconUrl } from '@/commons/utils/marker/waypoint-marker';
 import {
   buildWaypointMarkerModels,
@@ -18,6 +17,7 @@ import {
 } from '@/commons/utils/route/path-parser';
 import { bindMapEvents } from '@/commons/utils/tmap/events';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import type { TmapMap, TmapMarker } from '@/commons/utils/tmap/types';
 
 import styles from './styles.module.css';
 
@@ -41,27 +41,7 @@ type TmapCourseDetailProps = {
   mapLabel: string;
 };
 
-type CourseDetailMapInstance = {
-  setCenter?: (target: unknown) => void;
-  fitBounds?: (...args: unknown[]) => void;
-  getZoom?: () => number;
-  setZoom?: (level: number, options?: Record<string, unknown>) => void;
-  setZoomLimit?: (minZoom: number, maxZoom: number) => void;
-  addListener?: (eventName: string, callback: () => void) => void;
-  on?: (eventName: string, callback: () => void) => void;
-  off?: (eventName: string, callback: () => void) => void;
-  destroy?: () => void;
-};
-
-/** 스크립트로 로드되는 Tmap v3 전역에만 있는 타입 보강 */
-type TmapV3Runtime = TmapV3 & {
-  Point?: new (x: number, y: number) => unknown;
-  LatLngBounds?: new (southWest: unknown, northEast: unknown) => unknown;
-};
-
-type MapDetachableOverlay = {
-  setMap: (map: unknown | null) => void;
-};
+type MapDetachableOverlay = Pick<TmapMarker, 'setMap'>;
 
 function safelyDetachOverlay(overlay: MapDetachableOverlay | null): void {
   if (!overlay) return;
@@ -72,7 +52,7 @@ function safelyDetachOverlay(overlay: MapDetachableOverlay | null): void {
   }
 }
 
-function clampZoomLevel(map: CourseDetailMapInstance): void {
+function clampZoomLevel(map: TmapMap): void {
   const currentZoom = map.getZoom?.();
   if (typeof currentZoom !== 'number') return;
   const clamped = Math.min(MAX_ZOOM_LEVEL, Math.max(MIN_ZOOM_LEVEL, currentZoom));
@@ -92,7 +72,7 @@ function maxAxisAlignedSpan(
   return Math.max(maxLat - minLat, maxLng - minLng);
 }
 
-function registerZoomClampListeners(map: CourseDetailMapInstance): () => void {
+function registerZoomClampListeners(map: TmapMap): () => void {
   const callback = () => {
     clampZoomLevel(map);
   };
@@ -113,7 +93,7 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
     [course.id],
   );
 
-  const mapRef = useRef<CourseDetailMapInstance | null>(null);
+  const mapRef = useRef<TmapMap | null>(null);
   const polylineRef = useRef<MapDetachableOverlay | null>(null);
   const waypointMarkersRef = useRef<MapDetachableOverlay[]>([]);
   /** 스타일 로드 후 폴리라인·마커를 그린다(No style loaded 방지). */
@@ -151,7 +131,7 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
     const tryMountMap = () => {
       if (cancelled) return;
       const rootElement = document.getElementById(mapContainerId);
-      const Tmapv3 = getTmapv3Runtime() as TmapV3Runtime | undefined;
+      const Tmapv3 = getTmapv3Runtime();
       if (!rootElement || !Tmapv3) {
         pollTimer = window.setTimeout(tryMountMap, 120);
         return;
@@ -165,7 +145,7 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
         minZoom: MIN_ZOOM_LEVEL,
         zoomControl: false,
         scrollwheel: false,
-      }) as unknown as CourseDetailMapInstance;
+      });
 
       mapRef.current = mapInstance;
       mapInstance.setZoomLimit?.(MIN_ZOOM_LEVEL, MAX_ZOOM_LEVEL);
@@ -217,7 +197,7 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
   useEffect(() => {
     if (!mapReady) return;
 
-    const Tmapv3 = getTmapv3Runtime() as TmapV3Runtime | undefined;
+    const Tmapv3 = getTmapv3Runtime();
     const mapInstance = mapRef.current;
     if (!Tmapv3 || !mapInstance) return;
 
@@ -240,7 +220,7 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
           map: mapInstance,
         };
 
-        const marker = new Tmapv3.Marker(markerOptions) as unknown as MapDetachableOverlay;
+        const marker = new Tmapv3.Marker(markerOptions);
         waypointMarkersRef.current.push(marker);
       });
     };
@@ -255,7 +235,7 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
         strokeColor: '#2F80FF',
         strokeWeight: 6,
         strokeOpacity: 0.95,
-      }) as unknown as MapDetachableOverlay;
+      });
 
       drawMarkers();
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-// 땜질 패턴 래칫: 늘면 실패, 줄면 max를 낮추라고 실패한다. 0이 되면 ESLint error 규칙으로 올리고 여기서 지운다
+// 땜질 패턴 래칫: 늘면 실패, 줄면 max를 낮추라고 실패한다. 0이 된 항목은 max 0으로 남겨 금지한다
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const BUDGET = [
@@ -19,8 +19,8 @@ const BUDGET = [
     name: 'as unknown as',
     pattern: /as unknown as/g,
     dirs: ['src', 'admin/src'],
-    max: 10,
-    fix: '타입 검사를 끄지 말고 빠진 멤버를 타입 정의(TMap이면 src/commons/types/tmap.d.ts)에 한 번 추가한다',
+    max: 0,
+    fix: '타입 검사를 끄지 말고 빠진 멤버를 타입 정의(TMap SDK면 src/commons/utils/tmap/types.ts)에 한 번 추가한다',
   },
   {
     name: 'TMap 타이머',

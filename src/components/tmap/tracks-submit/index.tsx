@@ -8,8 +8,7 @@ import {
   getCurrentPositionWithFallback,
   PASSIVE_GEOLOCATION_OPTIONS,
 } from '@/commons/utils/geo/geolocation';
-import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
-import type { TmapMap } from '@/commons/utils/tmap/types';
+import { getTmapv3Runtime, waitForTmap } from '@/commons/utils/tmap/runtime';
 import { useCurrentLocationMarker } from '@/components/tmap/commons/hooks/useCurrentLocationMarker';
 
 import { useTrackMap, type SaveTrackPayload } from './hooks/useTrackMap';
@@ -39,20 +38,14 @@ export default function TmapTrackSubmit({ onSaveTrack }: TrackSubmitMapProps) {
 
   useEffect(() => {
     let cancelled = false;
+    const mapElementId = mapContainerIdRef.current;
 
-    const initialize = () => {
-      if (cancelled) return;
-      const mapElementId = mapContainerIdRef.current;
-      if (!getTmapv3Runtime() || !document.getElementById(mapElementId)) {
-        window.setTimeout(initialize, 120);
-        return;
-      }
-
+    const cancelWait = waitForTmap(mapElementId, () => {
       initializeMap(mapElementId, SEOUL_CITY_HALL_COORDINATE);
       const map = mapRef.current;
       if (map) {
         createCurrentLocationMarker(
-          map as TmapMap,
+          map,
           SEOUL_CITY_HALL_COORDINATE.lat,
           SEOUL_CITY_HALL_COORDINATE.lng,
         );
@@ -67,8 +60,8 @@ export default function TmapTrackSubmit({ onSaveTrack }: TrackSubmitMapProps) {
             const Tmapv3 = getTmapv3Runtime();
             if (!Tmapv3) return;
             const { latitude: lat, longitude: lng } = position.coords;
-            (liveMap as TmapMap).setCenter(new Tmapv3.LatLng(lat, lng));
-            createCurrentLocationMarker(liveMap as TmapMap, lat, lng);
+            liveMap.setCenter(new Tmapv3.LatLng(lat, lng));
+            createCurrentLocationMarker(liveMap, lat, lng);
           },
           () => {
             // 거부/에러: 서울시청 그대로 유지
@@ -76,13 +69,13 @@ export default function TmapTrackSubmit({ onSaveTrack }: TrackSubmitMapProps) {
           PASSIVE_GEOLOCATION_OPTIONS,
         );
       }
-    };
+    });
 
-    initialize();
     return () => {
       cancelled = true;
+      cancelWait();
       try {
-        (mapRef.current as { destroy?: () => void } | null)?.destroy?.();
+        mapRef.current?.destroy?.();
       } catch {
         /* no-op */
       }
@@ -96,7 +89,7 @@ export default function TmapTrackSubmit({ onSaveTrack }: TrackSubmitMapProps) {
       if (!map) return;
       const Tmapv3 = getTmapv3Runtime();
       if (!Tmapv3) return;
-      (map as TmapMap).setCenter(new Tmapv3.LatLng(lat, lng));
+      map.setCenter(new Tmapv3.LatLng(lat, lng));
     });
   }, [mapRef]);
 

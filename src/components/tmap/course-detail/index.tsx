@@ -16,7 +16,7 @@ import {
   sanitizeDomIdSegment,
 } from '@/commons/utils/route/path-parser';
 import { bindMapEvents } from '@/commons/utils/tmap/events';
-import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
+import { getTmapv3Runtime, waitForTmap } from '@/commons/utils/tmap/runtime';
 import type { TmapMap, TmapMarker } from '@/commons/utils/tmap/types';
 
 import styles from './styles.module.css';
@@ -123,20 +123,12 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
   /** 지도 인스턴스 생성·파기 (코스 단위로 언마운트 시 destroy) */
   useEffect(() => {
     let cancelled = false;
-    let pollTimer: number | null = null;
     let fallbackReadyTimer: number | null = null;
     let removeZoomClamp: (() => void) | null = null;
     let idleHandler: (() => void) | null = null;
 
-    const tryMountMap = () => {
-      if (cancelled) return;
-      const rootElement = document.getElementById(mapContainerId);
-      const Tmapv3 = getTmapv3Runtime();
-      if (!rootElement || !Tmapv3) {
-        pollTimer = window.setTimeout(tryMountMap, 120);
-        return;
-      }
-
+    setMapReady(false);
+    const cancelWait = waitForTmap(mapContainerId, (Tmapv3) => {
       const mapInstance = new Tmapv3.Map(mapContainerId, {
         center: new Tmapv3.LatLng(course.start_lat, course.start_lng),
         width: '100%',
@@ -167,14 +159,11 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
       idleHandler = notifyReady;
       mapInstance.on?.('idle', notifyReady);
       fallbackReadyTimer = window.setTimeout(notifyReady, 900);
-    };
-
-    setMapReady(false);
-    tryMountMap();
+    });
 
     return () => {
       cancelled = true;
-      if (pollTimer !== null) window.clearTimeout(pollTimer);
+      cancelWait();
       if (fallbackReadyTimer !== null) window.clearTimeout(fallbackReadyTimer);
 
       const mapInstance = mapRef.current;

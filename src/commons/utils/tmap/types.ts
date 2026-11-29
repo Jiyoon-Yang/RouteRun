@@ -91,10 +91,10 @@ export type TmapV3API = {
     }) => TmapMarkerCluster;
   };
   event?: {
-    addListener?: (target: TmapMarker, eventName: string, callback: () => void) => void;
+    addListener?: (target: TmapMarker | TmapMap, eventName: string, callback: () => void) => void;
   };
   Event?: {
-    addListener?: (target: TmapMarker, eventName: string, callback: () => void) => void;
+    addListener?: (target: TmapMarker | TmapMap, eventName: string, callback: () => void) => void;
   };
 };
 

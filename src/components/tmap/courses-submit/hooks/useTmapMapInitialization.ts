@@ -3,7 +3,7 @@ import { useCallback, useRef } from 'react';
 import type { TmapCoordinate } from '@/commons/types/tmap';
 import { bindMapEvents } from '@/commons/utils/tmap/events';
 import { getTmapv3Runtime } from '@/commons/utils/tmap/runtime';
-import type { TmapLatLng, TmapMap, TmapV3API } from '@/commons/utils/tmap/types';
+import type { TmapLatLng, TmapMap } from '@/commons/utils/tmap/types';
 
 import { extractLatLngFromVectorEvent, MAX_POINT_LENGTH, toCoordinate } from '../utils/courseMap';
 
@@ -72,49 +72,24 @@ export function useTmapMapInitialization({
         });
       };
 
-      const clickListenerUnknown = clickListener as (event?: unknown) => void;
-
       const bindClickListener = () => {
         if (isClickListenerBoundRef.current) return;
 
-        const mapLike = map as TmapMap & {
-          on?: (eventName: string, callback: (event?: unknown) => void) => void;
-          addListener?: (eventName: string, callback: (event?: unknown) => void) => void;
-        };
-
-        const tmapv3WithEvent = Tmapv3 as TmapV3API & {
-          Event?: {
-            addListener?: (
-              target: object,
-              eventName: string,
-              callback: (event?: unknown) => void,
-            ) => void;
-          };
-        };
-
-        if (typeof mapLike.on === 'function' || typeof mapLike.addListener === 'function') {
-          bindMapEvents(mapLike, ['click', 'Click'], clickListenerUnknown as () => void);
+        if (typeof map.on === 'function' || typeof map.addListener === 'function') {
+          bindMapEvents(map, ['click', 'Click'], clickListener);
           isClickListenerBoundRef.current = true;
           return;
         }
 
-        if (tmapv3WithEvent.Event?.addListener) {
-          tmapv3WithEvent.Event.addListener(map as object, 'click', clickListenerUnknown);
-          tmapv3WithEvent.Event.addListener(map as object, 'Click', clickListenerUnknown);
+        if (Tmapv3.Event?.addListener) {
+          Tmapv3.Event.addListener(map, 'click', clickListener);
+          Tmapv3.Event.addListener(map, 'Click', clickListener);
           isClickListenerBoundRef.current = true;
         }
       };
 
-      const mapLikeWithLoad = map as TmapMap & {
-        on?: (eventName: string, callback: () => void) => void;
-        addListener?: (eventName: string, callback: () => void) => void;
-      };
-
-      if (
-        typeof mapLikeWithLoad.on === 'function' ||
-        typeof mapLikeWithLoad.addListener === 'function'
-      ) {
-        bindMapEvents(mapLikeWithLoad, ['load'], bindClickListener);
+      if (typeof map.on === 'function' || typeof map.addListener === 'function') {
+        bindMapEvents(map, ['load'], bindClickListener);
       }
 
       bindClickListener();

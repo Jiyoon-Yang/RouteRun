@@ -1,8 +1,9 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { USER_PAGE_SIZE } from "@/commons/constants/content"
 import type { UserFilters } from "@/commons/types/admin"
 import type { ContentTable } from "@/repositories/dashboard.repository"
+
+import type { SupabaseClient } from "@supabase/supabase-js"
 
 export type UserRow = {
   id: string

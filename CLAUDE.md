@@ -117,7 +117,7 @@ GA_ID=                           # 선택. GA4 측정 ID. Vercel Production에�
 - **경로 별칭:** `@/*` → `src/*`
 - **컴포넌트:** 스토리 (`.stories.tsx`), 스타일 (`.module.css`), 컴포넌트 전용 훅을 같은 디렉토리에 위치.
 - **React Strict Mode** 비활성화 (`next.config.mjs`).
-- `console.log` 금지·import 순서는 ESLint가 강제하고 lint는 경고도 실패로 본다(`--max-warnings 0`). 어드민은 import 순서 규칙이 아직 없으니(기존 위반 68건) 서비스 앱과 같은 순서로 쓴다.
+- `console.log` 금지·import 순서는 ESLint가 강제하고 lint는 경고도 실패로 본다(`--max-warnings 0`). 사용자 앱·어드민 둘 다 같다.
 - `'use client'`는 상호작용이 필요한 가장 작은 컴포넌트에만 붙이고 상위로 끌어올리지 않는다.
 - **SVG:** `next.config.mjs` webpack 설정으로 `.svg`를 `import`로 사용 가능 (asset/resource로 처리됨).
 

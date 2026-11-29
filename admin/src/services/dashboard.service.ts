@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
 import { unstable_cache } from "next/cache"
 
 import type { DashboardStats } from "@/commons/types/admin"
@@ -11,6 +10,8 @@ import {
   fetchSignupsSince,
   type RecentContentRow,
 } from "@/repositories/dashboard.repository"
+
+import type { SupabaseClient } from "@supabase/supabase-js"
 
 const DAY = 24 * 60 * 60 * 1000
 const DAYS = 30

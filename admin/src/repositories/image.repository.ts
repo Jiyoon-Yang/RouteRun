@@ -1,7 +1,8 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { COURSE_IMAGES_BUCKET } from "@/commons/utils/storage"
 import type { ContentTable } from "@/repositories/dashboard.repository"
+
+import type { SupabaseClient } from "@supabase/supabase-js"
 
 export type ImagePostRow = {
   id: string

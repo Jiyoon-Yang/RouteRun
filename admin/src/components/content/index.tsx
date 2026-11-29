@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Image from "next/image"
 import { EyeIcon, EyeOffIcon, MoreHorizontalIcon } from "lucide-react"
+import Image from "next/image"
+import { useState } from "react"
 
 import { PageNav } from "@/commons/components/page-nav"
 import { ReasonDialog } from "@/commons/components/reason-dialog"
@@ -41,13 +41,14 @@ import {
 } from "@/commons/components/ui/table"
 import { Tabs, TabsList, TabsTrigger } from "@/commons/components/ui/tabs"
 import { CONTENT_PAGE_SIZE, REGION_GROUPS } from "@/commons/constants/content"
-import { formatDate, formatDistance } from "@/commons/utils/format"
-import { extractImagePath } from "@/commons/utils/storage"
+import { useDebouncedQuery } from "@/commons/hooks/use-debounced-query"
 import type {
   ContentFilters,
   ContentKind,
   Content,
 } from "@/commons/types/admin"
+import { formatDate, formatDistance } from "@/commons/utils/format"
+import { extractImagePath } from "@/commons/utils/storage"
 
 import { ContentDetailSheet } from "./detail-sheet"
 import { useContents } from "./hooks/use-contents"
@@ -68,12 +69,17 @@ export function ContentPage() {
   const [region, setRegion] = useState("all")
   const [visibility, setVisibility] =
     useState<ContentFilters["visibility"]>("all")
-  const [input, setInput] = useState("")
-  const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<string[]>([])
   const [hideTargets, setHideTargets] = useState<string[]>([])
   const [detailId, setDetailId] = useState<string | null>(null)
+
+  // 조건을 바꾸면 첫 페이지로 가고 선택을 비운다. 화면에 안 보이는 글까지 일괄 처리되지 않게.
+  const resetView = () => {
+    setPage(1)
+    setSelected([])
+  }
+  const { input, setInput, query } = useDebouncedQuery(resetView)
   const { contents, total, isLoading, setHidden } = useContents({
     kind,
     region,
@@ -81,24 +87,6 @@ export function ContentPage() {
     query,
     page,
   })
-
-  // 조건을 바꾸면 첫 페이지로 가고 선택을 비운다. 화면에 안 보이는 글까지 일괄 처리되지 않게.
-  const resetView = () => {
-    setPage(1)
-    setSelected([])
-  }
-
-  // 글자마다 서버를 부르지 않게 입력이 멈춘 뒤 검색한다.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const next = input.trim()
-      if (next === query) return
-      setQuery(next)
-      setPage(1)
-      setSelected([])
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [input, query])
 
   const list = contents ?? []
   const pageCount = Math.ceil(total / CONTENT_PAGE_SIZE)

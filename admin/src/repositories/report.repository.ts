@@ -1,6 +1,7 @@
+import type { ReportStatus, ReportType } from "@/commons/types/admin"
+
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import type { ReportStatus, ReportType } from "@/commons/types/admin"
 
 export type ReportRow = {
   id: string

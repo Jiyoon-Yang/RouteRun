@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { useState } from "react"
 
 import { SearchInput } from "@/commons/components/search-input"
 import { Badge } from "@/commons/components/ui/badge"
@@ -39,12 +39,13 @@ import {
   ToggleGroupItem,
 } from "@/commons/components/ui/toggle-group"
 import { USER_PAGE_SIZE } from "@/commons/constants/content"
+import { useDebouncedQuery } from "@/commons/hooks/use-debounced-query"
+import type { User, UserFilters } from "@/commons/types/admin"
 import {
   formatDate,
   formatDateTime,
   formatNumber,
 } from "@/commons/utils/format"
-import type { User, UserFilters } from "@/commons/types/admin"
 
 import { useUserDetail, useUsers } from "./hooks/use-users"
 import { SuspendPanel } from "./suspend-panel"
@@ -52,9 +53,8 @@ import { ReportList, UserAvatar, WrittenList } from "./user-activity"
 
 export function UsersPage() {
   const [type, setType] = useState<UserFilters["type"]>("all")
-  const [input, setInput] = useState("")
-  const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
+  const { input, setInput, query } = useDebouncedQuery(() => setPage(1))
   // 페이지·필터를 바꿔도 보던 유저가 그대로 보이게 목록 행 전체를 들고 있는다.
   const [selected, setSelected] = useState<User | null>(null)
   const { users, total, isLoading, reload } = useUsers({ type, query, page })
@@ -64,17 +64,6 @@ export function UsersPage() {
     suspend,
     unsuspend,
   } = useUserDetail(selected?.id ?? null, reload)
-
-  // 글자마다 서버를 부르지 않게 입력이 멈춘 뒤 검색한다.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const next = input.trim()
-      if (next === query) return
-      setQuery(next)
-      setPage(1)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [input, query])
 
   // 20rem 열이라 번호를 전부 나열하는 PageNav는 유저가 늘면 넘친다. 이전·다음만 둔다.
   const pageCount = Math.max(1, Math.ceil(total / USER_PAGE_SIZE))

@@ -1,6 +1,7 @@
+import type { NoticeStatus } from "@/commons/types/admin"
+
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-import type { NoticeStatus } from "@/commons/types/admin"
 
 export type NoticeRow = {
   id: string

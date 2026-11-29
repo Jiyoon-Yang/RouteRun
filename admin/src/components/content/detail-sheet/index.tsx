@@ -1,13 +1,13 @@
 "use client"
 
-import { useState } from "react"
-import Image from "next/image"
 import {
   ExternalLinkIcon,
   EyeIcon,
   EyeOffIcon,
   ImageOffIcon,
 } from "lucide-react"
+import Image from "next/image"
+import { useState } from "react"
 
 import { Badge } from "@/commons/components/ui/badge"
 import { Button } from "@/commons/components/ui/button"
@@ -20,9 +20,9 @@ import {
   SheetTitle,
 } from "@/commons/components/ui/sheet"
 import { USER_SITE_URL } from "@/commons/constants/content"
+import type { Content } from "@/commons/types/admin"
 import { formatDate, formatDistance } from "@/commons/utils/format"
 import { extractImagePath } from "@/commons/utils/storage"
-import type { Content } from "@/commons/types/admin"
 
 /** 코스·트랙 한 개를 목록에서 받은 그대로 펼쳐 보여 준다. 경로 지도는 아직 없다. */
 export function ContentDetailSheet({

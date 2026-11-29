@@ -61,6 +61,26 @@ const eslintConfig = defineConfig([
         })),
       ],
       "no-console": ["error", { allow: ["warn", "error", "info"] }],
+      // 사용자 앱(.eslintrc.json)과 같은 순서: 외부 → 내부(@/) → 상대경로
+      "import/order": [
+        "error",
+        {
+          groups: [
+            "builtin",
+            "external",
+            "internal",
+            ["parent", "sibling"],
+            "index",
+            "object",
+            "type",
+          ],
+          pathGroups: [
+            { pattern: "@/**", group: "internal", position: "after" },
+          ],
+          "newlines-between": "always",
+          alphabetize: { order: "asc", caseInsensitive: true },
+        },
+      ],
     },
   },
   {

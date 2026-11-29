@@ -1,9 +1,10 @@
-import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { Providers } from "@/commons/layout/providers"
 import { cn } from "@/lib/utils"
+
+import type { Metadata } from "next"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 

@@ -48,14 +48,14 @@ import {
 import { Separator } from "@/commons/components/ui/separator"
 import { Skeleton } from "@/commons/components/ui/skeleton"
 import { Textarea } from "@/commons/components/ui/textarea"
+import { USER_SITE_URL } from "@/commons/constants/content"
+import { REPORT_STATUS_LABEL } from "@/commons/constants/labels"
+import type { Report, Reporter, ReportStatus } from "@/commons/types/admin"
 import {
   formatDateTime,
   formatRelative,
   formatReportId,
 } from "@/commons/utils/format"
-import { USER_SITE_URL } from "@/commons/constants/content"
-import { REPORT_STATUS_LABEL } from "@/commons/constants/labels"
-import type { Report, Reporter, ReportStatus } from "@/commons/types/admin"
 import { useReports } from "@/components/reports/hooks/use-reports"
 import { cn } from "@/lib/utils"
 

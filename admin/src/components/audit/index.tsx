@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 import { PageNav } from "@/commons/components/page-nav"
 import { SearchInput } from "@/commons/components/search-input"
@@ -30,6 +30,7 @@ import {
 } from "@/commons/components/ui/table"
 import { AUDIT_PAGE_SIZE } from "@/commons/constants/content"
 import { LOG_ACTION_LABEL } from "@/commons/constants/labels"
+import { useDebouncedQuery } from "@/commons/hooks/use-debounced-query"
 import type { AuditFilters, LogAction } from "@/commons/types/admin"
 import { formatDateTime, formatNumber } from "@/commons/utils/format"
 
@@ -54,9 +55,8 @@ export function AuditPage() {
   const [period, setPeriod] = useState<AuditFilters["period"]>("30")
   const [action, setAction] = useState<AuditFilters["action"]>("all")
   const [adminId, setAdminId] = useState("all")
-  const [input, setInput] = useState("")
-  const [query, setQuery] = useState("")
   const [page, setPage] = useState(1)
+  const { input, setInput, query } = useDebouncedQuery(() => setPage(1))
   const { list, admins, isLoading } = useAuditLogs({
     period,
     action,
@@ -64,17 +64,6 @@ export function AuditPage() {
     query,
     page,
   })
-
-  // 글자마다 서버를 부르지 않게 입력이 멈춘 뒤 검색한다.
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const next = input.trim()
-      if (next === query) return
-      setQuery(next)
-      setPage(1)
-    }, 300)
-    return () => clearTimeout(timer)
-  }, [input, query])
 
   // 조건을 바꾸면 첫 페이지로 간다.
   const filterChange =

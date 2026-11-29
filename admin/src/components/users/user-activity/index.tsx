@@ -12,8 +12,8 @@ import {
   ItemGroup,
   ItemTitle,
 } from "@/commons/components/ui/item"
-import { formatDateTime, formatDistance } from "@/commons/utils/format"
 import type { Report, User, UserContent } from "@/commons/types/admin"
+import { formatDateTime, formatDistance } from "@/commons/utils/format"
 
 export function UserAvatar({
   user,

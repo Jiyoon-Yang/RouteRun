@@ -1,7 +1,8 @@
-import type { SupabaseClient } from "@supabase/supabase-js"
 
 import { AUDIT_PAGE_SIZE } from "@/commons/constants/content"
 import type { AuditFilters, LogAction } from "@/commons/types/admin"
+
+import type { SupabaseClient } from "@supabase/supabase-js"
 
 /** 관리자 조치를 `admin_logs`에 남긴다. 테이블은 Service Role로만 쓸 수 있다. */
 export async function logAdminAction(

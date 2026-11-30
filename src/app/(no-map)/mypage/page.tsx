@@ -1,20 +1,12 @@
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { ROUTES } from '@/commons/constants/url';
 import Mypage from '@/components/mypage';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/supabase/require-user';
 import { getMypagePageData } from '@/services/user/userService';
 
 export default async function MypagePage() {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(`/login?next=${encodeURIComponent(ROUTES.MYPAGE)}`);
-  }
+  const user = await requireUser(ROUTES.MYPAGE);
 
   const meta = user.user_metadata;
   const fullName = typeof meta?.full_name === 'string' ? meta.full_name : null;

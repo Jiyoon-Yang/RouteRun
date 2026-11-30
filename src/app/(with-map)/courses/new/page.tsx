@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 
+import { ROUTES } from '@/commons/constants/url';
 import CourseSubmit from '@/components/courses-submit';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/supabase/require-user';
 import { isGuestWriteLimitReached } from '@/services/user/userService';
 
 /**
@@ -16,19 +17,7 @@ import { isGuestWriteLimitReached } from '@/services/user/userService';
  * UI 모달과 별도로, 서버에서 한 번 더 막아 직접 URL 접근·새로고침으로 우회하지 못하게 한다.
  */
 export default async function CourseNewPage() {
-  const supabase = createClient();
-
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    if (userError) {
-      console.error('[CourseNewPage] getUser 실패:', userError.message);
-    }
-    redirect('/login');
-  }
+  const user = await requireUser(ROUTES.COURSES.NEW);
 
   if (user.is_anonymous === true && (await isGuestWriteLimitReached(user.id))) {
     redirect('/mypage?error=guest_limit_exceeded');

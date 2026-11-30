@@ -1,7 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 
+import { ROUTES } from '@/commons/constants/url';
 import CourseSubmit from '@/components/courses-submit';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/supabase/require-user';
 import { fetchCourseDetail } from '@/services/course/courseDetailService';
 
 interface CourseEditPageProps {
@@ -15,17 +16,10 @@ export default async function CourseEditPage({ params }: CourseEditPageProps) {
     notFound();
   }
 
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(`/login?next=${encodeURIComponent(`/courses/${params.id}/edit`)}`);
-  }
+  const user = await requireUser(ROUTES.COURSES.EDIT(params.id));
 
   if (user.id !== fetchedData.course.user_id) {
-    redirect(`/courses/${params.id}`);
+    redirect(ROUTES.COURSES.DETAIL(params.id));
   }
 
   return <CourseSubmit mode="edit" courseId={params.id} initialData={fetchedData} />;

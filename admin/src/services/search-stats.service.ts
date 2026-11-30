@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache"
 
 import {
+  fetchActiveUsers,
   fetchSearchStats,
   fetchSignupSources,
 } from "@/repositories/search-stats.repository"
@@ -43,4 +44,21 @@ export async function getSignupSources() {
   }
 
   return getCachedSignupSources(propertyId)
+}
+
+const getCachedActiveUsers = unstable_cache(
+  fetchActiveUsers,
+  ["active-users"],
+  { revalidate: 60 * 60 }
+)
+
+/** 대시보드 활성 사용자 카드 데이터. GA 환경 변수가 없으면 null. */
+export async function getActiveUsers() {
+  const propertyId = process.env.GA4_PROPERTY_ID
+
+  if (!process.env.GOOGLE_SERVICE_ACCOUNT_JSON || !propertyId) {
+    return null
+  }
+
+  return getCachedActiveUsers(propertyId)
 }

@@ -1,4 +1,8 @@
-import type { SearchStats, SignupSource } from "@/commons/types/admin"
+import type {
+  ActiveUsersDay,
+  SearchStats,
+  SignupSource,
+} from "@/commons/types/admin"
 import { getGoogleAccessToken } from "@/lib/google"
 
 // 서비스 계정에는 두 콘솔 모두 읽기 권한만 준다.
@@ -142,4 +146,33 @@ export async function fetchSignupSources(
   return [...bySource.values()]
     .sort((a, b) => b.google + b.guest - (a.google + a.guest))
     .slice(0, 7)
+}
+
+/**
+ * 최근 30일(어제까지) 날짜별 GA4 DAU와 28일 MAU. 오늘은 집계 중이라 뺀다.
+ * GA4는 user_id를 받지 않으므로 로그인 계정이 아니라 방문 브라우저 기준이다.
+ */
+export async function fetchActiveUsers(
+  propertyId: string
+): Promise<ActiveUsersDay[]> {
+  const token = await getGoogleAccessToken(SCOPES)
+  const report = await post<{ rows?: Ga4Row[] }>(
+    `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`,
+    token,
+    {
+      dateRanges: [{ startDate: "30daysAgo", endDate: "yesterday" }],
+      dimensions: [{ name: "date" }],
+      metrics: [{ name: "active1DayUsers" }, { name: "active28DayUsers" }],
+      orderBys: [{ dimension: { dimensionName: "date" } }],
+    }
+  )
+
+  return (report.rows ?? []).map((row) => {
+    const date = row.dimensionValues[0].value // YYYYMMDD
+    return {
+      date: `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}`,
+      dau: Number(row.metricValues[0].value),
+      mau: Number(row.metricValues[1].value),
+    }
+  })
 }

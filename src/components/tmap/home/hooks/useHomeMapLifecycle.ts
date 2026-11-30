@@ -109,7 +109,6 @@ export function useHomeMapLifecycle({
         createCurrentLocationMarker(map, latitude, longitude);
       },
       (error) => {
-        // eslint-disable-next-line no-console
         console.error('위치 갱신 실패:', error);
         alert('위치 정보를 가져올 수 없습니다.');
       },
@@ -153,7 +152,6 @@ export function useHomeMapLifecycle({
         });
       } catch (error) {
         // SDK 전역이 먼저 생기고 생성자가 늦게 준비되는 레이스를 흡수한다.
-        // eslint-disable-next-line no-console
         console.error('[TmapHome] SDK 초기화 실패, 재시도 예정:', error);
         scheduleSdkRetry();
         return;
@@ -219,7 +217,6 @@ export function useHomeMapLifecycle({
       } else {
         sdkRetryCount += 1;
         if (sdkRetryCount % 25 === 0) {
-          // eslint-disable-next-line no-console
           console.warn('[TmapHome] Tmap SDK 로딩 대기 중...');
         }
         scheduleSdkRetry();

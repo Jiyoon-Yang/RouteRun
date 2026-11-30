@@ -599,23 +599,19 @@ export function TmapHome({
     const sig = buildRoutesSyncSignature(routes);
     if (routesSyncSigRef.current === sig) {
       if (isMarkerLifecycleDebugEnabled()) {
-        /* eslint-disable no-console -- lifecycle */
         console.info(
           '[TmapHome:lifecycle] routes prop effect — syncRouteMarkers 생략(데이터 서명 동일)',
           { count: routes.length },
         );
-        /* eslint-enable no-console */
       }
       return;
     }
 
     if (isMarkerLifecycleDebugEnabled()) {
-      /* eslint-disable no-console -- lifecycle */
       console.info('[TmapHome:lifecycle] routes prop effect — syncRouteMarkers 실행', {
         prevSig: routesSyncSigRef.current?.slice(0, 80),
         nextSig: sig.slice(0, 80),
       });
-      /* eslint-enable no-console */
     }
 
     syncRouteMarkersByHook(map, routes);
@@ -646,11 +642,9 @@ export function TmapHome({
     if (!map) return undefined;
 
     if (isMarkerLifecycleDebugEnabled()) {
-      /* eslint-disable no-console -- lifecycle */
       console.info('[TmapHome:lifecycle] bottomSheetVisibleHeight effect · visible viewport만', {
         sheetPx: bottomSheetVisibleHeight,
       });
-      /* eslint-enable no-console */
     }
 
     const frameId = requestAnimationFrame(() => {
@@ -716,7 +710,6 @@ export function TmapHome({
       }
       lastMapContainerSizeRef.current = { width, height };
       if (isMarkerLifecycleDebugEnabled()) {
-        /* eslint-disable no-console -- lifecycle */
         console.info(
           '[TmapHome:lifecycle] map.resize + emitViewportReports (컨테이너 크기 실제 변경)',
           {
@@ -724,7 +717,6 @@ export function TmapHome({
             height,
           },
         );
-        /* eslint-enable no-console */
       }
       map.resize?.();
       emitViewportReports(map);

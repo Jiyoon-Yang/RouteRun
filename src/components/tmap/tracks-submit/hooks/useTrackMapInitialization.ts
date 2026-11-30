@@ -24,8 +24,6 @@ export function useTrackMapInitialization({
   markerRef,
 }: UseTrackMapInitializationParams) {
   const isMapInitializedRef = useRef(false);
-  const isClickListenerBoundRef = useRef(false);
-  const lastClickSignatureRef = useRef<string | null>(null);
   const mapInstanceRef = useRef<TmapMap | null>(null);
 
   const initializeMap = useCallback(
@@ -53,15 +51,6 @@ export function useTrackMapInitialization({
         const coord = rawLatLng ? toCoordinate(rawLatLng) : null;
         if (!coord) return;
 
-        const sig = `${coord.lat.toFixed(7)}:${coord.lng.toFixed(7)}`;
-        if (lastClickSignatureRef.current === sig) return;
-        lastClickSignatureRef.current = sig;
-        window.setTimeout(() => {
-          if (lastClickSignatureRef.current === sig) {
-            lastClickSignatureRef.current = null;
-          }
-        }, 0);
-
         // 기존 마커 제거 후 새 위치에 gray 마커 생성
         if (markerRef.current) {
           markerRef.current.setMap(null);
@@ -77,27 +66,8 @@ export function useTrackMapInitialization({
         setTrackPoint({ lat: coord.lat, lng: coord.lng });
       };
 
-      const bindClickListener = () => {
-        if (isClickListenerBoundRef.current) return;
-
-        if (typeof map.on === 'function' || typeof map.addListener === 'function') {
-          bindMapEvents(map, ['click', 'Click'], clickListener);
-          isClickListenerBoundRef.current = true;
-          return;
-        }
-
-        if (Tmapv3.Event?.addListener) {
-          Tmapv3.Event.addListener(map, 'click', clickListener);
-          Tmapv3.Event.addListener(map, 'Click', clickListener);
-          isClickListenerBoundRef.current = true;
-        }
-      };
-
-      if (typeof map.on === 'function' || typeof map.addListener === 'function') {
-        bindMapEvents(map, ['load'], bindClickListener);
-      }
-
-      bindClickListener();
+      // TMap v3는 지도 클릭을 'Click'으로 한 번만 보낸다(2026-11-30 계측. 'click'·'load'는 오지 않는다)
+      bindMapEvents(map, ['Click'], clickListener);
     },
     [markerRef, setMapInstance, setTrackPoint],
   );

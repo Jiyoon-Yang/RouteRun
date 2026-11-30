@@ -83,8 +83,7 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
     });
 
     return () => subscription.unsubscribe();
-    // initialUser는 mount 시 한 번만 체크하는 초기화 값이므로 deps에서 의도적으로 제외
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 구독은 mount 때 한 번. initialUser는 첫 조회 생략 여부에만 쓰는 초기값이라 바뀌어도 다시 구독하지 않는다
   }, []);
 
   // 서버 액션 로그인(게스트 로그인·약관 동의) 뒤 이동에서는 브라우저 onAuthStateChange가 오지 않는다.
@@ -92,7 +91,7 @@ export function AuthProvider({ children, initialUser }: AuthProviderProps) {
   const initialUserKey = initialUser ? `${initialUser.id}:${initialUser.is_anonymous}` : null;
   useEffect(() => {
     if (initialUser) setAuthState(buildAuthState(initialUser));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 레이아웃이 렌더마다 새 initialUser 객체를 내려주므로 id·익명 여부가 바뀔 때만 맞춘다
   }, [initialUserKey]);
 
   const value = useMemo<AuthContextValue>(() => ({ ...authState }), [authState]);

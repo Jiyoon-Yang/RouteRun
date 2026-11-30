@@ -169,8 +169,7 @@ export default function TrackSubmit({ mode, trackId, initialData }: TrackSubmitP
             <div className={styles.imageListScroll}>
               {existingImageUrls.map((url, idx) => (
                 <div key={`existing-${url}-${idx}`} className={styles.imageItem}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={url}
                     alt={`등록된 이미지 ${idx + 1}`}
                     className={styles.imageThumb}

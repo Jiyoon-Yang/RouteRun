@@ -125,7 +125,6 @@ export function useViewportReporter({
 
       if (isDebugEnabled() && (queryEmitted || visibleEmitted)) {
         // 디버그 모드에서는 report 발생 시점을 묶어서 확인한다.
-        // eslint-disable-next-line no-console
         console.info('[TmapHome:lifecycle] emitViewportReports', {
           queryEmitted,
           visibleEmitted,

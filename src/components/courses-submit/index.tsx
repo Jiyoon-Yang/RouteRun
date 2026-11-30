@@ -198,9 +198,7 @@ export default function CourseSubmit({ mode, courseId, initialData }: CourseSubm
               {/* 서버에 저장된 기존 이미지 (수정 모드) */}
               {existingImageUrls.map((url, idx) => (
                 <div key={`existing-${url}-${idx}`} className={styles.imageItem}>
-                  {/* 외부 스토리지 URL — Next/Image 도메인 설정 없이 표시 */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={url}
                     alt={`등록된 이미지 ${idx + 1}`}
                     className={styles.imageThumb}

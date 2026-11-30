@@ -1,6 +1,7 @@
 #!/bin/bash
 # 운영 DB 하나뿐인 환경용 Bash 가드.
-# main 반영은 차단(deny), 운영 DB·배포·비밀값·CI 수정은 사람 확인(ask).
+# main 반영은 차단(deny), 운영 DB·배포·CI 수정은 사람 확인(ask).
+# .env·Service Role 키 사용은 묻지 않는다(사용자 결정, 2026-11-30). 값은 대화에 출력하지 않는다.
 # shortcut: 명령 문자열 정규식이라 따옴표 안 문구에 오탐하고 `cd .github && echo > x`처럼 쪼갠 명령은 못 잡는다.
 #   필수 방어선은 원격 Rulesets. 다만 Claude가 사용자 gh 자격증명을 쓰므로 main 머지는 여기서만 막힌다.
 CMD=$(jq -r '.tool_input.command // ""')
@@ -45,8 +46,6 @@ has "${CMD_START}(npx[[:space:]]+)?vercel([[:space:]]|\$)" && decide ask "vercel
 # 5) 운영 DB·Edge Function·비밀값
 has "${CMD_START}(npx[[:space:]]+)?supabase[[:space:]]+(db|migration|secrets|functions)\b" && decide ask "운영 Supabase에 반영될 수 있는 명령."
 has "${CMD_START}psql([[:space:]]|\$)" && decide ask "운영 DB 직접 접속."
-has '\$\{?SUPABASE_SERVICE_ROLE_KEY|process\.env\.SUPABASE_SERVICE_ROLE_KEY' && decide ask "Service Role 키를 쓰는 명령."
-has "(^|[[:space:]/\"'=])\.env(\.[A-Za-z]+)*([[:space:]\"';|)]|\$)" && decide ask ".env 파일 접근(비밀값)."
 has "${CMD_START}node[[:space:]]+(-e|--eval|-p|--print)([[:space:]]|\$)|${CMD_START}(npx[[:space:]]+)?(tsx|ts-node)([[:space:]]|\$)" \
   && decide ask "일회성 스크립트 실행. 운영 DB를 건드리는지 확인해 달라."
 

@@ -10,8 +10,7 @@
       "Edit(**/.claude/settings*.json)",
       "Write(**/.claude/settings*.json)",
       "Edit(**/.claude/hooks/**)",
-      "Write(**/.claude/hooks/**)",
-      "Read(**/.env*.local)"
+      "Write(**/.claude/hooks/**)"
     ]
   },
   "hooks": {

@@ -57,7 +57,7 @@ export function Courses({ course, authorNickname, location, canEdit = false }: C
     if (searchParams.get('registered') !== 'true') return;
     showToast('코스 등록이 완료되었습니다!', 'success');
     router.replace(`/courses/${course.id}`, { scroll: false });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 등록 직후 한 번만. deps를 넣으면 replace가 끝나기 전 다시 돌아 토스트가 두 번 뜰 수 있다
   }, []);
 
   const handleShare = async () => {
@@ -186,8 +186,7 @@ export function Courses({ course, authorNickname, location, canEdit = false }: C
                             className={styles.carouselItem}
                             aria-label={`코스 이미지 ${index + 1}`}
                           >
-                            {/* 상세 코스 이미지는 외부 URL을 그대로 표시한다. */}
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            {/* eslint-disable-next-line @next/next/no-img-element -- 슬라이드 원본 사진. next/image로 바꾸면 Vercel 이미지 최적화 사용량과 상세 LCP가 달라져 npm run perf 비교 후 바꾼다 */}
                             <img
                               src={imageUrls[index]}
                               alt={`코스 이미지 ${index + 1}`}

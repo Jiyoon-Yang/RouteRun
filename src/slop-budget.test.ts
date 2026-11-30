@@ -9,11 +9,18 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const BUDGET = [
   {
-    name: 'eslint-disable',
-    pattern: /eslint-disable/g,
+    name: '이유 없는 eslint-disable',
+    pattern: /eslint-disable(?![^\n]* -- )/g,
     dirs: ['src', 'admin/src'],
-    max: 18,
-    fix: '규칙을 끄지 말고 원인을 고친다. exhaustive-deps는 effect를 이벤트 핸들러로 옮기거나 key로 리마운트하고, 디버그 로그는 console.info/warn을 쓴다',
+    max: 0,
+    fix: '규칙을 끄지 말고 원인을 고친다(console.info/warn/error는 원래 허용이라 끌 필요가 없다). 정말 꺼야 하면 같은 줄 `-- ` 뒤에 왜 고칠 수 없는지 적는다',
+  },
+  {
+    name: 'eslint-disable(이유 있음)',
+    pattern: /eslint-disable[^\n]* -- /g,
+    dirs: ['src', 'admin/src'],
+    max: 8,
+    fix: '이유를 적어도 끄기는 늘리지 않는다. 원인을 고치거나, 정말 새로 필요하면 리뷰에서 이유를 설명하고 max를 올린다',
   },
   {
     name: 'as unknown as',

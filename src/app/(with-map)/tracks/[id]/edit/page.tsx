@@ -1,7 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 
+import { ROUTES } from '@/commons/constants/url';
 import TrackSubmit from '@/components/tracks-submit';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/supabase/require-user';
 import { fetchTrackDetail } from '@/services/track/trackDetailService';
 
 interface TrackEditPageProps {
@@ -15,17 +16,10 @@ export default async function TrackEditPage({ params }: TrackEditPageProps) {
     notFound();
   }
 
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(`/login?next=${encodeURIComponent(`/tracks/${params.id}/edit`)}`);
-  }
+  const user = await requireUser(ROUTES.TRACKS.EDIT(params.id));
 
   if (user.id !== fetchedData.track.user_id) {
-    redirect(`/tracks/${params.id}`);
+    redirect(ROUTES.TRACKS.DETAIL(params.id));
   }
 
   return <TrackSubmit mode="edit" trackId={params.id} initialData={fetchedData} />;

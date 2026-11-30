@@ -1,8 +1,7 @@
-import { createClient } from '@/lib/supabase/client';
-
-type TrackLikeRow = {
-  track_id: string;
-};
+/**
+ * Track Like Service — 트랙 좋아요 상태 조회를 담당한다(변경은 toggleTrackLikeAction).
+ */
+import { getLikedTrackIds } from '@/repositories/track/like.repository';
 
 export async function fetchLikedTrackIds(
   userId: string,
@@ -12,17 +11,6 @@ export async function fetchLikedTrackIds(
     return { data: new Set(), error: null };
   }
 
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('track_likes')
-    .select('track_id')
-    .eq('user_id', userId)
-    .in('track_id', trackIds)
-    .returns<TrackLikeRow[]>();
-
-  if (error) {
-    return { data: new Set(), error: new Error(error.message) };
-  }
-
-  return { data: new Set((data ?? []).map((row) => row.track_id)), error: null };
+  const { data, error } = await getLikedTrackIds(userId, trackIds);
+  return { data: new Set(data), error };
 }

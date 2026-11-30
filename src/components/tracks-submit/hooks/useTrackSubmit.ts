@@ -8,7 +8,7 @@ import { useToast } from '@/commons/providers/toast/toast.provider';
 import { MAX_POST_IMAGES } from '@/commons/utils/post-input';
 import { uploadCourseImages } from '@/commons/utils/storage';
 import type { SaveTrackPayload } from '@/components/tmap/tracks-submit/hooks/useTrackMap';
-import { reverseGeocodeRegion } from '@/repositories/map.repository';
+import { reverseGeocodeRegion } from '@/services/map/mapService';
 import type { TrackDetailPayload } from '@/services/track/trackDetailService';
 
 import type { ChangeEvent } from 'react';

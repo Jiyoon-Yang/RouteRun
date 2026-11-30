@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useModal } from '@/commons/providers/modal/modal.provider';
 import type { TmapCoordinate } from '@/commons/types/tmap';
 import type { TmapLatLng, TmapMap } from '@/commons/utils/tmap/types';
-import { getPedestrianRoute } from '@/repositories/map.repository';
+import { getPedestrianRoute } from '@/services/map/mapService';
 
 import { useTmapMapInitialization } from './useTmapMapInitialization';
 import { useTmapOverlays } from './useTmapOverlays';

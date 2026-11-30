@@ -4,7 +4,7 @@ import { ROUTES } from '@/commons/constants/url';
 import { isSafeRelativePath } from '@/commons/utils/safe-path';
 import { hasAgreedToTerms } from '@/commons/utils/terms-consent';
 import { TermsAgree } from '@/components/terms-agree';
-import { createClient } from '@/lib/supabase/server';
+import { requireUser } from '@/lib/supabase/require-user';
 
 import type { Metadata } from 'next';
 
@@ -22,11 +22,7 @@ export default async function AgreePage({
   searchParams: { next?: string | string[] };
 }) {
   const returnTo = safeReturnPath(searchParams.next);
-  const {
-    data: { user },
-  } = await createClient().auth.getUser();
-
-  if (!user) redirect(ROUTES.LOGIN);
+  const user = await requireUser(ROUTES.AGREE);
   if (hasAgreedToTerms(user)) redirect(returnTo);
 
   return <TermsAgree returnTo={returnTo} isAnonymous={user.is_anonymous ?? false} />;

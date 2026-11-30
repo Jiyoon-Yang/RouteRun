@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react"
 
 import { getActiveUsersAction } from "@/actions/search-stats.action"
-import type { ActiveUsersDay } from "@/commons/types/admin"
+import type { ActiveUsers } from "@/commons/types/admin"
 
 /** 구글 API가 느릴 수 있어 대시보드를 먼저 그리고 활성 사용자는 따로 불러온다. */
 export function useActiveUsers() {
-  const [days, setDays] = useState<ActiveUsersDay[] | null>(null)
+  const [activeUsers, setActiveUsers] = useState<ActiveUsers | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export function useActiveUsers() {
 
     getActiveUsersAction()
       .then((result) => {
-        if (!cancelled) setDays(result)
+        if (!cancelled) setActiveUsers(result)
       })
       .catch((error) => {
         if (!cancelled) console.error("[useActiveUsers] 조회 실패:", error)
@@ -29,5 +29,5 @@ export function useActiveUsers() {
     }
   }, [])
 
-  return { days, isLoading }
+  return { activeUsers, isLoading }
 }

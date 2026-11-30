@@ -1,5 +1,5 @@
 import type {
-  ActiveUsersDay,
+  ActiveUsers,
   SearchStats,
   SignupSource,
 } from "@/commons/types/admin"
@@ -149,30 +149,22 @@ export async function fetchSignupSources(
 }
 
 /**
- * 최근 30일(어제까지) 날짜별 GA4 DAU와 28일 MAU. 오늘은 집계 중이라 뺀다.
+ * 어제 GA4 DAU와 어제까지 28일 MAU. 오늘은 집계 중이라 뺀다.
  * GA4는 user_id를 받지 않으므로 로그인 계정이 아니라 방문 브라우저 기준이다.
  */
 export async function fetchActiveUsers(
   propertyId: string
-): Promise<ActiveUsersDay[]> {
+): Promise<ActiveUsers> {
   const token = await getGoogleAccessToken(SCOPES)
   const report = await post<{ rows?: Ga4Row[] }>(
     `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`,
     token,
     {
-      dateRanges: [{ startDate: "30daysAgo", endDate: "yesterday" }],
-      dimensions: [{ name: "date" }],
+      dateRanges: [{ startDate: "yesterday", endDate: "yesterday" }],
       metrics: [{ name: "active1DayUsers" }, { name: "active28DayUsers" }],
-      orderBys: [{ dimension: { dimensionName: "date" } }],
     }
   )
 
-  return (report.rows ?? []).map((row) => {
-    const date = row.dimensionValues[0].value // YYYYMMDD
-    return {
-      date: `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}`,
-      dau: Number(row.metricValues[0].value),
-      mau: Number(row.metricValues[1].value),
-    }
-  })
+  const [dau, mau] = report.rows?.[0]?.metricValues ?? []
+  return { dau: Number(dau?.value ?? 0), mau: Number(mau?.value ?? 0) }
 }

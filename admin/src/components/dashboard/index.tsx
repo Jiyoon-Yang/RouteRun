@@ -46,7 +46,7 @@ import {
 import type { DashboardStats } from "@/commons/types/admin"
 import { formatNumber, formatRelative } from "@/commons/utils/format"
 
-import { ActiveUsersCard } from "./active-users"
+import { ActiveUsersCards } from "./active-users"
 import { useDashboardStats } from "./hooks/use-dashboard-stats"
 import { SearchStatsCard } from "./search-stats"
 import { SignupSourcesCard } from "./signup-sources"
@@ -85,7 +85,7 @@ export function DashboardPage() {
             </CardDescription>
           </CardHeader>
         </Card>
-        <ActiveUsersCard />
+        <ActiveUsersCards />
         <SignupSourcesCard />
         <SearchStatsCard />
       </>
@@ -128,7 +128,7 @@ export function DashboardPage() {
         ))}
       </div>
 
-      <ActiveUsersCard />
+      <ActiveUsersCards />
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">

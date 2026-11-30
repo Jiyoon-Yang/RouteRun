@@ -33,8 +33,16 @@ const BUDGET = [
     name: 'TMap 타이머',
     pattern: /set(Timeout|Interval)\(/g,
     dirs: ['src/components/tmap'],
-    max: 11,
-    fix: '고정 지연으로 타이밍을 맞추지 않는다. SDK·DOM 준비는 src/commons/utils/tmap/runtime.ts의 waitForTmap()으로, 지도 상태는 TMap 이벤트(idle 등)로 기다린다. 이벤트가 정말 안 오면 재현 조건을 `shortcut:` 주석으로 남긴다',
+    max: 7,
+    fix: '고정 지연으로 타이밍을 맞추지 않는다. SDK·DOM 준비는 src/commons/utils/tmap/runtime.ts의 waitForTmap()으로, 지도 상태는 TMap 이벤트(PascalCase: MoveEnd·ZoomEnd·Idle·Click. 소문자 이름은 오지 않는다)로 기다린다. 이벤트가 정말 안 오면 재현 조건을 `shortcut:` 주석으로 남긴다',
+  },
+  {
+    // 소문자 이름으로 구독해 홈 지도 이동·줌 처리가 한 번도 돌지 않던 버그(2026-11-30)가 다시 생기지 않게 막는다
+    name: 'TMap 지도 이벤트 소문자 이름',
+    pattern: /bindMapEvents\([^;]*?\[[^\]]*'[a-z]|\.(?:on|off)\??\.?\('[a-z]/g,
+    dirs: ['src/components/tmap', 'src/commons/utils/tmap'],
+    max: 0,
+    fix: "TMap v3 지도 이벤트는 PascalCase만 온다(MoveStart·MoveEnd·ZoomEnd·Idle·Click·ConfigLoad). 'idle'·'dragend'·'click' 같은 소문자 이름은 구독해도 불리지 않는다. 새 이벤트는 브라우저에서 실제로 오는지 확인하고 쓴다",
   },
 ];
 

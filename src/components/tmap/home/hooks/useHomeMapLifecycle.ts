@@ -35,7 +35,6 @@ type UseHomeMapLifecycleParams = {
   mapListenersRegisteredRef: MutableRefObject<boolean>;
   isMapInteractingRef: MutableRefObject<boolean>;
   interactionWatchdogTimerRef: MutableRefObject<number | null>;
-  viewportSyncIntervalRef: MutableRefObject<number | null>;
   zoomUpdateRafRef: MutableRefObject<number | null>;
   markerVisibilityTimerRef: MutableRefObject<number | null>;
   selectedRouteIdRef: MutableRefObject<string | null>;
@@ -72,7 +71,6 @@ export function useHomeMapLifecycle({
   mapListenersRegisteredRef,
   isMapInteractingRef,
   interactionWatchdogTimerRef,
-  viewportSyncIntervalRef,
   zoomUpdateRafRef,
   markerVisibilityTimerRef,
   selectedRouteIdRef,
@@ -177,18 +175,6 @@ export function useHomeMapLifecycle({
       registerMapListeners(map);
       scheduleViewportReport(map, 500);
 
-      if (viewportSyncIntervalRef.current !== null) {
-        window.clearInterval(viewportSyncIntervalRef.current);
-      }
-      viewportSyncIntervalRef.current = window.setInterval(() => {
-        if (!isMapInteractingRef.current) {
-          scheduleMarkerVisibilitySync(map);
-        }
-        if (!isViewportReportSuppressed?.()) {
-          emitViewportReports(map);
-        }
-      }, 450);
-
       syncRouteMarkers(map, routesRef.current);
     };
 
@@ -267,10 +253,6 @@ export function useHomeMapLifecycle({
         window.clearTimeout(interactionWatchdogTimerRef.current);
         interactionWatchdogTimerRef.current = null;
       }
-      if (viewportSyncIntervalRef.current !== null) {
-        window.clearInterval(viewportSyncIntervalRef.current);
-        viewportSyncIntervalRef.current = null;
-      }
       clearZoomControlState();
       if (zoomUpdateRafRef.current !== null) {
         window.cancelAnimationFrame(zoomUpdateRafRef.current);
@@ -312,7 +294,6 @@ export function useHomeMapLifecycle({
     scheduleViewportReport,
     selectedRouteIdRef,
     syncRouteMarkers,
-    viewportSyncIntervalRef,
     zoomUpdateRafRef,
     currentLocationMarkerRef,
     currentLocationCoordinateRef,

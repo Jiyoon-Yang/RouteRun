@@ -120,7 +120,6 @@ export function TmapHome({
   const routesSyncSigRef = useRef<string | null>(null);
   const selectedRouteIdRef = useRef<string | null>(null);
   const selectedRouteDataReadyRef = useRef(false);
-  const viewportSyncIntervalRef = useRef<number | null>(null);
   const mapListenersRegisteredRef = useRef(false);
   const zoomUpdateRafRef = useRef<number | null>(null);
   const markerVisibilityTimerRef = useRef<number | null>(null);
@@ -295,7 +294,6 @@ export function TmapHome({
     (map: TmapMap) => {
       if (mapListenersRegisteredRef.current) return;
 
-      // 일부 Tmap SDK 런타임은 on/addListener 중 하나만 제공하므로 둘 다 대응한다.
       const hasMapEventBinder =
         typeof map.on === 'function' || typeof map.addListener === 'function';
       if (!hasMapEventBinder) return;
@@ -303,7 +301,8 @@ export function TmapHome({
       const handleStartInteraction = () => {
         isMapInteractingRef.current = true;
 
-        // 종료 이벤트가 누락되는 환경에서도 마커가 영구히 숨겨지지 않도록 워치독으로 강제 해제한다.
+        // 터치가 취소되면(touchcancel) MoveStart 뒤 MoveEnd가 오지 않는다(2026-11-30 재현). 플래그가 남아
+        // 뷰포트 리포트가 계속 막히지 않게 일정 시간 뒤 강제로 푼다.
         if (interactionWatchdogTimerRef.current !== null) {
           window.clearTimeout(interactionWatchdogTimerRef.current);
         }
@@ -350,12 +349,9 @@ export function TmapHome({
         });
       };
 
-      // 런타임별로 zoom 종료 이벤트가 다르게 동작할 수 있어 변경/종료 계열을 함께 구독한다.
-      const boundZoomEvents = bindMapEvents(
-        map,
-        ['zoom', 'zoom_changed', 'zoom_end', 'zoomend', 'idle'],
-        handleZoomChanged,
-      );
+      // TMap v3 지도 이벤트는 PascalCase다(MoveStart·MoveEnd·ZoomEnd·Idle). 2026-11-30 계측에서
+      // 소문자 이름(idle·dragend·zoomend·bounds_changed…)은 드래그·휠·터치·핀치 어디서도 오지 않았다.
+      const boundZoomEvents = bindMapEvents(map, ['ZoomEnd'], handleZoomChanged);
 
       const reportAfterMove = () => {
         syncRouteMarkersDisplayForZoomByHook(map);
@@ -364,29 +360,16 @@ export function TmapHome({
         onDragSettled?.();
       };
 
-      const boundMoveEvents = bindMapEvents(
-        map,
-        ['dragend', 'dragEnd', 'moveend', 'panend'],
-        reportAfterMove,
-      );
-
       // 상호작용(이동/줌) 중 마커 visibility 토글이 깜빡임을 유발할 수 있어 플래그로 제어한다.
-      const boundStartInteractionEvents = bindMapEvents(
-        map,
-        ['drag', 'bounds_changed', 'center_changed', 'zoom', 'zoom_changed'],
-        handleStartInteraction,
-      );
-      const boundEndInteractionEvents = bindMapEvents(
-        map,
-        ['dragend', 'dragEnd', 'moveend', 'panend', 'zoom_end', 'zoomend', 'idle'],
-        handleEndInteraction,
-      );
+      // MoveStart/MoveEnd는 드래그(관성 포함)·줌·코드로 옮길 때 모두 짝으로 온다.
+      const boundStartInteractionEvents = bindMapEvents(map, ['MoveStart'], handleStartInteraction);
+      const boundMoveEndEvents = bindMapEvents(map, ['MoveEnd'], () => {
+        handleEndInteraction();
+        reportAfterMove();
+      });
 
       mapListenersRegisteredRef.current =
-        boundZoomEvents ||
-        boundMoveEvents ||
-        boundStartInteractionEvents ||
-        boundEndInteractionEvents;
+        boundZoomEvents || boundStartInteractionEvents || boundMoveEndEvents;
     },
     [
       createCurrentLocationMarker,
@@ -435,7 +418,6 @@ export function TmapHome({
     mapListenersRegisteredRef,
     isMapInteractingRef,
     interactionWatchdogTimerRef,
-    viewportSyncIntervalRef,
     zoomUpdateRafRef,
     markerVisibilityTimerRef,
     selectedRouteIdRef,
@@ -658,10 +640,6 @@ export function TmapHome({
   useEffect(() => {
     return () => {
       clearViewportReporterState();
-      if (viewportSyncIntervalRef.current !== null) {
-        window.clearInterval(viewportSyncIntervalRef.current);
-        viewportSyncIntervalRef.current = null;
-      }
     };
   }, [clearViewportReporterState]);
 

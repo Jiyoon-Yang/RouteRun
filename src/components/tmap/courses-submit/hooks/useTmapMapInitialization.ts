@@ -23,8 +23,6 @@ export function useTmapMapInitialization({
   setPoints,
 }: UseTmapMapInitializationParams) {
   const isMapInitializedRef = useRef(false);
-  const isClickListenerBoundRef = useRef(false);
-  const lastClickSignatureRef = useRef<string | null>(null);
 
   const initializeMap = useCallback(
     (mapElementId: string, center: TmapCoordinate) => {
@@ -54,15 +52,6 @@ export function useTmapMapInitialization({
         const nextCoordinate = rawLatLng ? toCoordinate(rawLatLng) : null;
         if (!nextCoordinate) return;
 
-        const clickSignature = `${nextCoordinate.lat.toFixed(7)}:${nextCoordinate.lng.toFixed(7)}`;
-        if (lastClickSignatureRef.current === clickSignature) return;
-        lastClickSignatureRef.current = clickSignature;
-        window.setTimeout(() => {
-          if (lastClickSignatureRef.current === clickSignature) {
-            lastClickSignatureRef.current = null;
-          }
-        }, 0);
-
         setErrorMessage(null);
         setPoints((prev) => {
           if (prev.length >= MAX_POINT_LENGTH) return prev;
@@ -72,27 +61,8 @@ export function useTmapMapInitialization({
         });
       };
 
-      const bindClickListener = () => {
-        if (isClickListenerBoundRef.current) return;
-
-        if (typeof map.on === 'function' || typeof map.addListener === 'function') {
-          bindMapEvents(map, ['click', 'Click'], clickListener);
-          isClickListenerBoundRef.current = true;
-          return;
-        }
-
-        if (Tmapv3.Event?.addListener) {
-          Tmapv3.Event.addListener(map, 'click', clickListener);
-          Tmapv3.Event.addListener(map, 'Click', clickListener);
-          isClickListenerBoundRef.current = true;
-        }
-      };
-
-      if (typeof map.on === 'function' || typeof map.addListener === 'function') {
-        bindMapEvents(map, ['load'], bindClickListener);
-      }
-
-      bindClickListener();
+      // TMap v3는 지도 클릭을 'Click'으로 한 번만 보낸다(2026-11-30 계측. 'click'·'load'는 오지 않는다)
+      bindMapEvents(map, ['Click'], clickListener);
     },
     [drawPointMarkers, setErrorMessage, setMapInstance, setPoints],
   );

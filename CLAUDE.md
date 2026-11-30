@@ -30,6 +30,7 @@ cd admin && npm run lint && npm run typecheck
 - **끝 기준과 절차는 `/ship` 스킬:** 워크트리 → 검증 → dev PR → Claude 리뷰(P0·P1 0건까지 최대 3회) → dev 머지·정리. 바꾼 곳별 검증 명령, PR 템플릿도 거기 있다
 - 최소 검증은 항상 `npx tsc --noEmit`, `npm run lint`, `npm test`. 어드민을 바꿨으면 `cd admin && npm run lint && npm run typecheck`(루트 명령은 어드민을 검사하지 않는다)
 - **멈추는 곳은 `.claude/hooks/guard.sh`가 강제:** main 머지·push는 차단, 운영 Supabase·배포·`.env`·일회성 스크립트·CI 설정 수정은 확인. Supabase는 운영 DB 하나뿐이다
+- **로그인이 필요한 화면 확인:** 메인 체크아웃의 `e2e/.auth/user.json`(사용자 앱)·`admin.json`(어드민)을 Playwright context에 넣고 본다(`file://`로 열어 읽고 `clearCookies` → `addCookies`. 토큰을 대화에 출력하지 않는다). 두 앱이 localhost 쿠키 한 칸을 같이 쓰니 앱을 바꿀 때마다 갈아 끼운다. 리프레시 토큰이 1회용이라 **끝나면 `clearCookies({ domain: /^(?!localhost$)/ })`로 localhost 밖 쿠키를 지우고 `storageState({ path })`로 그 파일을 덮어쓴 뒤 `chmod 600`**(안 덮어쓰면 다음엔 무효, 구글 쿠키가 섞이면 계정이 위험). 파일이 없거나 `/login`으로 튕기면 사용자에게 `! npm run auth:save -- user|admin`으로 다시 로그인을 부탁한다(자동화 감지를 끄는 스크립트라 Claude가 실행하지 않는다). 게스트 로그인으로 대신하지 않는다
 - 어드민 테스트는 루트 `npm test`의 admin 프로젝트다. 어드민 `*.test.ts`는 Vercel 빌드에 vitest가 없어 어드민 tsconfig에서 뺐으므로 **타입 검사를 받지 않고**, 루트 vitest라 `next`가 루트(Next 14)로 풀릴 수 있으니 Next API를 mock해서 쓴다
 - 반복되는 실수는 이 문서에 설명을 늘리기보다 ESLint 규칙·타입·테스트로 막는 쪽을 먼저 고려한다
 - lint·테스트 실패 메시지가 이유와 고칠 방향을 담고 있다. 규칙을 끄거나 예외 목록을 늘리지 말고 메시지대로 고친다. `src/slop-budget.test.ts`(eslint-disable·`as unknown as`·TMap 타이머 개수 래칫)는 max를 올리지 않는다

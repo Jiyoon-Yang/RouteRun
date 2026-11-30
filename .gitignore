@@ -87,3 +87,6 @@ supabase/.temp/
 # playwright (npm run e2e)
 /test-results/
 /playwright-report/
+
+# 브라우저 확인용 로그인 상태(npm run auth:save). 로그인 토큰이 들어 있다
+/e2e/.auth/

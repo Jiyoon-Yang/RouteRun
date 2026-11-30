@@ -61,7 +61,8 @@ function clampZoomLevel(map: TmapMap): void {
   }
 }
 
-const ZOOM_CLAMP_EVENT_NAMES = ['zoom_end', 'zoomend', 'idle'] as const;
+// TMap v3 이벤트는 PascalCase다(2026-11-30 계측. 소문자 zoomend·idle은 오지 않는다)
+const ZOOM_CLAMP_EVENT_NAMES = ['ZoomEnd'] as const;
 
 function maxAxisAlignedSpan(
   minLat: number,
@@ -123,7 +124,6 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
   /** 지도 인스턴스 생성·파기 (코스 단위로 언마운트 시 destroy) */
   useEffect(() => {
     let cancelled = false;
-    let fallbackReadyTimer: number | null = null;
     let removeZoomClamp: (() => void) | null = null;
     let idleHandler: (() => void) | null = null;
 
@@ -148,28 +148,23 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
       const notifyReady = () => {
         if (cancelled || readyOnce) return;
         readyOnce = true;
-        if (fallbackReadyTimer !== null) {
-          window.clearTimeout(fallbackReadyTimer);
-          fallbackReadyTimer = null;
-        }
-        mapInstance.off?.('idle', notifyReady);
+        mapInstance.off?.('Idle', notifyReady);
         setMapReady(true);
       };
 
+      // 생성 직후 첫 렌더가 끝나면 Idle이 온다(계측 0.5~1초). 예전엔 'idle'로 구독해 늘 900ms 대체 타이머로 준비됐다
       idleHandler = notifyReady;
-      mapInstance.on?.('idle', notifyReady);
-      fallbackReadyTimer = window.setTimeout(notifyReady, 900);
+      mapInstance.on?.('Idle', notifyReady);
     });
 
     return () => {
       cancelled = true;
       cancelWait();
-      if (fallbackReadyTimer !== null) window.clearTimeout(fallbackReadyTimer);
 
       const mapInstance = mapRef.current;
       if (mapInstance) {
         if (idleHandler) {
-          mapInstance.off?.('idle', idleHandler);
+          mapInstance.off?.('Idle', idleHandler);
         }
         removeZoomClamp?.();
         try {

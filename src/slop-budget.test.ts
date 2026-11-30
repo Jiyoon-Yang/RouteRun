@@ -44,6 +44,14 @@ const BUDGET = [
     max: 0,
     fix: "TMap v3 지도 이벤트는 PascalCase만 온다(MoveStart·MoveEnd·ZoomEnd·Idle·Click·ConfigLoad). 'idle'·'dragend'·'click' 같은 소문자 이름은 구독해도 불리지 않는다. 새 이벤트는 브라우저에서 실제로 오는지 확인하고 쓴다",
   },
+  {
+    // 페이지마다 getUser → redirect를 복사하다 돌아올 경로(next)가 빠진 곳이 생겼다(2026-12-01 정리)
+    name: '페이지에서 직접 로그인으로 보내기',
+    pattern: /(?<![.\w])redirect\([^)]*(?:'\/login|`\/login|ROUTES\.LOGIN)/g,
+    dirs: ['src/app'],
+    max: 0,
+    fix: '로그인이 필요한 페이지는 첫 줄에서 `const user = await requireUser(돌아올 경로)`(src/lib/supabase/require-user.ts)를 부른다. getUser와 redirect를 직접 쓰지 않는다',
+  },
 ];
 
 const sourceFiles = (dir: string): string[] =>

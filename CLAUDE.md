@@ -45,12 +45,13 @@ cd admin && npm run lint && npm run typecheck
 ```
 변경(mutation): Client Component → Server Action (src/actions/) → Service (src/services/) → Repository (src/repositories/) → Supabase
 서버 조회:      Server Component(page) → Service → Repository
-클라이언트 조회: 훅 → Service/Repository (홈 지도 뷰포트, 좋아요 상태, TMap REST — 클라이언트 Supabase 사용)
+클라이언트 조회: 훅 → Service → Repository (홈 지도 뷰포트, 좋아요 상태, TMap REST — 클라이언트 Supabase 사용)
 ```
 
 - **Repositories**: DB 쿼리(`.from`, `.rpc`, `.storage`)를 두는 곳. ESLint(`no-restricted-properties`, 양쪽 앱)가 그 밖의 `supabase.from/rpc/storage`를 막고, 기존 예외 파일 목록은 `.eslintrc.json`에 있다. 예외를 늘리지 않는다. 클라이언트 변수는 `supabase`로 이름 짓는다(규칙이 이 이름으로 잡는다)
 - **Supabase 클라이언트 생성과 `auth.getUser()` 세션 확인**은 Page·Action·Route Handler·`Providers`에서 해도 된다. 만든 클라이언트는 Service/Repository에 주입한다. ESLint(`.eslintrc.json`·`admin/eslint.config.mjs`의 `no-restricted-imports`)가 그 밖의 Supabase import를 막는다. 허용·기존 예외 파일 목록은 거기 있고, 예외를 늘리지 않는다
-  - 클라이언트 생성 기존 예외(일부러 고치지 않는다): `courseLikeService`·`trackLikeService`·`commons/utils/storage.ts`, 그리고 서버 클라이언트를 직접 만드는 `courseDetailService`·`trackDetailService`·`userService`
+  - 클라이언트 생성 기존 예외(일부러 고치지 않는다): `commons/utils/storage.ts`, 그리고 서버 클라이언트를 직접 만드는 `courseDetailService`·`trackDetailService`·`userService`
+- **화면 코드(page·컴포넌트·훅·commons)는 Repository를 import하지 않는다.** Service를 부른다(ESLint `no-restricted-imports`). 로그인이 필요한 페이지는 첫 줄에서 `requireUser(돌아올 경로)`(`src/lib/supabase/require-user.ts`)를 부른다(`slop-budget` 테스트가 직접 redirect를 막는다)
 - **Server Actions**: 인증, 코스·트랙 CRUD, 좋아요, 제보 등 mutation 처리. 조합·도메인 규칙이 없으면 Service 없이 Repository를 바로 불러도 된다(`createCourseAction`, 좋아요 토글)
 - **Services**: 여러 Repository 결과 조합, 도메인 규칙, View Model 변환
 - 레이어별 세부 규칙은 `src/actions/CLAUDE.md`, `src/services/CLAUDE.md`, `src/repositories/CLAUDE.md`
@@ -116,7 +117,7 @@ GA_ID=                           # 선택. GA4 측정 ID. Vercel Production에�
 
 - **스타일:** 컴포넌트별 CSS Modules; 인라인 스타일 금지. 색상·타이포그래피 등 상수는 `src/commons/constants/`에 위치.
 - **경로 별칭:** `@/*` → `src/*`
-- **컴포넌트:** 스토리 (`.stories.tsx`), 스타일 (`.module.css`), 컴포넌트 전용 훅을 같은 디렉토리에 위치.
+- **컴포넌트:** 스타일(`.module.css`)과 컴포넌트 전용 훅(`hooks/`)·유틸(`utils/`)을 같은 디렉토리에 둔다. 스토리(`.stories.tsx`)는 `commons/` 공통 컴포넌트와 레이아웃에만 있다. 기능 화면에 새로 만들 때도 같은 디렉토리에 둔다.
 - **React Strict Mode** 비활성화 (`next.config.mjs`).
 - `console.log` 금지·import 순서는 ESLint가 강제하고 lint는 경고도 실패로 본다(`--max-warnings 0`). 사용자 앱·어드민 둘 다 같다.
 - `'use client'`는 상호작용이 필요한 가장 작은 컴포넌트에만 붙이고 상위로 끌어올리지 않는다.

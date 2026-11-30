@@ -1,11 +1,7 @@
 /**
- * Course Like Service — 코스 좋아요 상태 조회와 변경을 담당한다.
+ * Course Like Service — 코스 좋아요 상태 조회를 담당한다(변경은 toggleCourseLikeAction).
  */
-import { createClient } from '@/lib/supabase/client';
-
-type RouteLikeRow = {
-  route_id: string;
-};
+import { getLikedRouteIds } from '@/repositories/course/like.repository';
 
 export async function fetchLikedCourseIds(
   userId: string,
@@ -15,17 +11,6 @@ export async function fetchLikedCourseIds(
     return { data: new Set(), error: null };
   }
 
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('route_likes')
-    .select('route_id')
-    .eq('user_id', userId)
-    .in('route_id', courseIds)
-    .returns<RouteLikeRow[]>();
-
-  if (error) {
-    return { data: new Set(), error: new Error(error.message) };
-  }
-
-  return { data: new Set((data ?? []).map((row) => row.route_id)), error: null };
+  const { data, error } = await getLikedRouteIds(userId, courseIds);
+  return { data: new Set(data), error };
 }

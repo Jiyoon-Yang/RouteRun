@@ -30,7 +30,7 @@ import { formatDistanceKm as formatCourseDistanceKm } from '@/commons/utils/dist
 import { filterNonemptyImageUrls } from '@/commons/utils/image/filter';
 import { getCourseDescriptionDisplay } from '@/commons/utils/text/display';
 import { ContentReportLink } from '@/components/report/content-report-link';
-import { TmapCourseDetail } from '@/components/tmap/course-detail';
+import { TmapCourseDetail } from '@/components/tmap/courses-detail';
 
 import { useCourseDetailLikes } from './hooks/useCourseDetailLikes';
 import styles from './styles.module.css';
@@ -248,5 +248,3 @@ export function CoursesDetail({
     </main>
   );
 }
-
-export default CoursesDetail;

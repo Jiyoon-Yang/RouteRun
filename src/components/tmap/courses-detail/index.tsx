@@ -1,6 +1,6 @@
 /**
  * TmapCourseDetail — 코스 상세 상단(·등록 수정) 미리보기 Tmap v3 렌더러.
- * 홈 TmapHome과 동일하게 `tmap/course-detail`에서 관리한다.
+ * 홈 TmapHome과 동일하게 `tmap/courses-detail`에서 관리한다.
  */
 'use client';
 
@@ -285,5 +285,3 @@ export function TmapCourseDetail({ course, mapLabel }: TmapCourseDetailProps) {
     </div>
   );
 }
-
-export default TmapCourseDetail;

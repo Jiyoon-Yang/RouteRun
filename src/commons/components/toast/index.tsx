@@ -15,7 +15,7 @@
  * - [x] 소수점 값 반올림 확인
  */
 
-import Icon from '@/commons/components/icons';
+import { Icon } from '@/commons/components/icons';
 
 import styles from './styles.module.css';
 
@@ -41,5 +41,3 @@ export const Toast = ({ state, message }: ToastProps) => {
     </div>
   );
 };
-
-export default Toast;

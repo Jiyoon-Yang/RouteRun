@@ -7,7 +7,7 @@ import { Card } from '@/commons/components/card';
 import { ROUTES } from '@/commons/constants/url';
 import type { MypageRouteCardData, MypageTab } from '@/commons/types/mypage';
 
-import { useDeleteItem } from './hooks/useDeleteItem';
+import { useDeleteItem } from '../hooks/useDeleteItem';
 
 const COURSE_DELETE_CONFIG = {
   confirmTitle: '코스를 삭제하시겠습니까?',

@@ -178,5 +178,3 @@ export function Modal(props: ModalProps) {
     </section>
   );
 }
-
-export default Modal;

@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 
 import { ROUTES } from '@/commons/constants/url';
-import CourseSubmit from '@/components/courses-submit';
+import { CourseSubmit } from '@/components/courses-submit';
 import { requireUser } from '@/lib/supabase/require-user';
 import { fetchCourseDetail } from '@/services/course/courseDetailService';
 

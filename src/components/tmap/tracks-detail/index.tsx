@@ -77,5 +77,3 @@ export function TmapTrackDetail({ track, mapLabel }: TmapTrackDetailProps) {
     </div>
   );
 }
-
-export default TmapTrackDetail;

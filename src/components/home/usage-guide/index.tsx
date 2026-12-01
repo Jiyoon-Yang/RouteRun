@@ -71,5 +71,3 @@ export function UsageGuide() {
     </div>
   );
 }
-
-export default UsageGuide;

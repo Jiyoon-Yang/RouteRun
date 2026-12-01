@@ -738,5 +738,3 @@ export function TmapHome({
     </div>
   );
 }
-
-export default TmapHome;

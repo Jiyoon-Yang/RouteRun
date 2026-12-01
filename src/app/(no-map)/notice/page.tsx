@@ -1,5 +1,4 @@
-import { NoticeListPage } from '@/components/notice';
-import { StaticInfoPage } from '@/components/report';
+import { NoticeListPage, NoticeMessagePage } from '@/components/notice';
 import { createClient } from '@/lib/supabase/server';
 import { fetchNotices } from '@/services/notice/noticeService';
 
@@ -9,15 +8,12 @@ export default async function NoticePage() {
 
   if (!notices) {
     return (
-      <StaticInfoPage
-        title="공지사항"
-        description="공지를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
-      />
+      <NoticeMessagePage description="공지를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요." />
     );
   }
 
   if (notices.length === 0) {
-    return <StaticInfoPage title="공지사항" description="등록된 공지가 없습니다." />;
+    return <NoticeMessagePage description="등록된 공지가 없습니다." />;
   }
 
   return <NoticeListPage notices={notices} />;

@@ -7,7 +7,7 @@ import { Card } from '@/commons/components/card';
 import { ROUTES } from '@/commons/constants/url';
 import type { MypageTab, MypageTrackCardData } from '@/commons/types/mypage';
 
-import { useDeleteItem } from './hooks/useDeleteItem';
+import { useDeleteItem } from '../hooks/useDeleteItem';
 
 const TRACK_DELETE_CONFIG = {
   confirmTitle: '트랙을 삭제하시겠습니까?',

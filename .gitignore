@@ -68,14 +68,9 @@ dist
 *storybook.log
 storybook-static
 
-# Cursor
-.cursor-assets/
-.cursor-figma-assets/
-
 # Speckit generated docs
 specs/**/*.md
 specs/**/.spec-context.json
-.cursor/commands/speckit*.md
 
 # Claude Code local settings
 .claude/settings.local.json

@@ -1,5 +1,5 @@
 /**
- * 복합 Input Storybook — `prompts/prompt.201.stories.txt` 준수
+ * 복합 Input Storybook
  * Compound: `Input.Root` + `Label` + `Field` + `AddtionalText`. 필드 시각 상태는 DOM·CSS(가상클래스) 기준.
  */
 import { Scan } from 'lucide-react';

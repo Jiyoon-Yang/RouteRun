@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { ROUTES } from '@/commons/constants/url';
-import CoursesDetail from '@/components/courses-detail';
+import { CoursesDetail } from '@/components/courses-detail';
 import { createClient } from '@/lib/supabase/server';
 import { fetchCourseDetail } from '@/services/course/courseDetailService';
 

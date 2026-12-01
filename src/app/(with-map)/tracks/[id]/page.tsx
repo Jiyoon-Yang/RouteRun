@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { ROUTES } from '@/commons/constants/url';
-import TracksDetail from '@/components/tracks-detail';
+import { TracksDetail } from '@/components/tracks-detail';
 import { createClient } from '@/lib/supabase/server';
 import { fetchTrackDetail } from '@/services/track/trackDetailService';
 

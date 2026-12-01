@@ -22,14 +22,14 @@ import { useRef } from 'react';
 
 import { Button } from '@/commons/components/button';
 import { Icon } from '@/commons/components/icons';
-import Input from '@/commons/components/input';
+import { Input } from '@/commons/components/input';
 import { Label } from '@/commons/components/input/label';
 import { Spinner } from '@/commons/components/spinner';
-import Tooltip from '@/commons/components/tooltip';
+import { Tooltip } from '@/commons/components/tooltip';
 import { Header } from '@/commons/layout/header';
 import { useModal } from '@/commons/providers/modal/modal.provider';
-import { TmapCourseDetail } from '@/components/tmap/course-detail';
-import TmapCourseSubmit from '@/components/tmap/courses-submit';
+import { TmapCourseDetail } from '@/components/tmap/courses-detail';
+import { TmapCourseSubmit } from '@/components/tmap/courses-submit';
 import type { CourseDetailPayload } from '@/services/course/courseDetailService';
 
 import { MAX_COURSE_SUBMIT_IMAGES, useCourseSubmit } from './hooks/useCourseSubmit';
@@ -66,7 +66,7 @@ interface CourseSubmitProps {
   initialData?: CourseDetailPayload;
 }
 
-export default function CourseSubmit({ mode, courseId, initialData }: CourseSubmitProps) {
+export function CourseSubmit({ mode, courseId, initialData }: CourseSubmitProps) {
   const router = useRouter();
   const { openModal } = useModal();
 

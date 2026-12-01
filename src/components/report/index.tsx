@@ -15,31 +15,6 @@ import {
 } from './hooks/useReportForm';
 import styles from './styles.module.css';
 
-// ── StaticInfoPage — 공지 등 정적 문구 전용 레이아웃 ─────────────────────────────
-
-export type StaticInfoPageProps = {
-  title: string;
-  description: string;
-};
-
-export function StaticInfoPage({ title, description }: StaticInfoPageProps) {
-  const router = useRouter();
-
-  return (
-    <section className={styles.root}>
-      <Header
-        title={title}
-        showLogo={false}
-        showRightIcon={false}
-        onLeftIconClick={() => router.back()}
-      />
-      <div className={styles.body}>
-        <p className={styles.guide}>{description}</p>
-      </div>
-    </section>
-  );
-}
-
 // ── ReportPage ────────────────────────────────────────────────────────────────
 
 export type ReportPageProps = {

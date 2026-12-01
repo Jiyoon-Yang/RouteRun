@@ -12,6 +12,29 @@ import styles from './styles.module.css';
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' });
 
+export type NoticeMessagePageProps = {
+  description: string;
+};
+
+/** 공지를 못 불러왔거나 공지가 없을 때 안내 문구만 보여준다 */
+export function NoticeMessagePage({ description }: NoticeMessagePageProps) {
+  const router = useRouter();
+
+  return (
+    <section className={styles.root}>
+      <Header
+        title="공지사항"
+        showLogo={false}
+        showRightIcon={false}
+        onLeftIconClick={() => router.back()}
+      />
+      <div className={styles.messageBody}>
+        <p className={styles.message}>{description}</p>
+      </div>
+    </section>
+  );
+}
+
 export type NoticeListPageProps = {
   notices: Notice[];
 };

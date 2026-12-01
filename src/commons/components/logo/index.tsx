@@ -20,5 +20,3 @@ export function LogoIcon({ width = 44, height = 38, className }: LogoIconProps) 
     />
   );
 }
-
-export default LogoIcon;

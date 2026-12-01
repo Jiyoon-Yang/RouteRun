@@ -17,7 +17,7 @@ import type { Track } from '@/commons/types/routerun';
 import { filterNonemptyImageUrls } from '@/commons/utils/image/filter';
 import { getCourseDescriptionDisplay } from '@/commons/utils/text/display';
 import { ContentReportLink } from '@/components/report/content-report-link';
-import TmapTrackDetail from '@/components/tmap/track-detail';
+import { TmapTrackDetail } from '@/components/tmap/tracks-detail';
 
 import { useTrackDetailLikes } from './hooks/useTrackDetailLikes';
 import styles from './styles.module.css';
@@ -228,5 +228,3 @@ export function TracksDetail({
     </main>
   );
 }
-
-export default TracksDetail;

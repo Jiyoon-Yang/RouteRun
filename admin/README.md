@@ -35,6 +35,7 @@ src/
 
 데이터를 붙이면서 사용자 앱과 같은 `src/actions/`, `src/services/`, `src/repositories/`, `src/lib/supabase/`를 추가한다.
 흐름: 컴포넌트 훅 → Server Action(`requireAdmin()` 먼저) → Service → Repository → Supabase.
+화면 코드(`app`·`components`·`commons`)가 Service·Repository를 import하거나, `components`·`commons`에서 default export를 쓰면 ESLint가 막는다(사용자 앱과 같은 규칙).
 
 ## 화면
 

@@ -1,5 +1,5 @@
 /**
- * Placeholder 단일 필드 Storybook — `prompts/prompt.201.stories.txt` 준수
+ * Placeholder 단일 필드 Storybook
  * 시각 상태는 DOM·CSS(가상클래스) 기준. Hover/Focus는 Pseudo States 애드온.
  */
 import { Scan } from 'lucide-react';

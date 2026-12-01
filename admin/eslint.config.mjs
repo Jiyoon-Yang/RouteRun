@@ -115,6 +115,35 @@ const eslintConfig = defineConfig([
     files: ["src/lib/supabase/admin.ts"],
     rules: { "no-restricted-syntax": ["error", ...likesCountSelectors] },
   },
+  {
+    // 화면 쪽(page·컴포넌트·훅·공통)은 Server Action만 부른다. Service·Repository는 서버 전용이라 화면이 직접 부르면 권한 확인(requireAdmin)을 건너뛴다
+    files: ["src/app/**", "src/components/**", "src/commons/**"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@/services/*",
+                "**/services/*",
+                "@/repositories/*",
+                "**/repositories/*",
+              ],
+              message:
+                "화면 코드는 Service·Repository 대신 src/actions/의 Server Action을 부른다(흐름: 훅 → Action(requireAdmin) → Service → Repository). 필요한 Action이 없으면 첫 줄에 requireAdmin()을 넣어 새로 만든다. 타입은 src/commons/types/에서 가져온다.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // 컴포넌트·공통 모듈은 이름 내보내기만 쓴다(사용자 앱과 같은 규칙). Next가 default를 요구하는 src/app 파일은 범위 밖
+    files: ["src/components/**", "src/commons/**"],
+    rules: { "import/no-default-export": "error" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

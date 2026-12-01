@@ -161,10 +161,17 @@ export async function fetchActiveUsers(
     token,
     {
       dateRanges: [{ startDate: "yesterday", endDate: "yesterday" }],
+      // "어제"가 며칠인지 GA4 속성 시간대 기준으로 받아 카드에 기간을 표시한다.
+      dimensions: [{ name: "date" }],
       metrics: [{ name: "active1DayUsers" }, { name: "active28DayUsers" }],
     }
   )
 
-  const [dau, mau] = report.rows?.[0]?.metricValues ?? []
-  return { dau: Number(dau?.value ?? 0), mau: Number(mau?.value ?? 0) }
+  const row = report.rows?.[0]
+  const [dau, mau] = row?.metricValues ?? []
+  return {
+    dau: Number(dau?.value ?? 0),
+    mau: Number(mau?.value ?? 0),
+    date: row?.dimensionValues[0]?.value ?? null,
+  }
 }

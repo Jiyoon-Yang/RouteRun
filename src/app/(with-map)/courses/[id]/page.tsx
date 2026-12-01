@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { ROUTES } from '@/commons/constants/url';
-import CoursesWireframe from '@/components/courses-detail';
+import CoursesDetail from '@/components/courses-detail';
 import { createClient } from '@/lib/supabase/server';
 import { fetchCourseDetail } from '@/services/course/courseDetailService';
 
@@ -46,7 +46,7 @@ export default async function CoursesPage({ params }: CourseDetailPageProps) {
   const canEdit = user?.id === detail.course.user_id;
 
   return (
-    <CoursesWireframe
+    <CoursesDetail
       course={detail.course}
       authorNickname={detail.authorNickname}
       location={detail.location}

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 
-import HomeWireframe from '@/components/home/';
+import Home from '@/components/home';
 
 import type { Metadata } from 'next';
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 export default function HomePage() {
   return (
     <Suspense fallback={null}>
-      <HomeWireframe />
+      <Home />
     </Suspense>
   );
 }

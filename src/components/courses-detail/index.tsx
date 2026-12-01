@@ -1,5 +1,5 @@
 /**
- * Courses — 코스 상세 검색 UI
+ * CoursesDetail — 코스 상세 화면
  * 버전: 2.0.0 · 수정: 2026-04-16
  * 체크리스트:
  * - [x] CSS Module 클래스만 사용
@@ -43,7 +43,12 @@ type CoursesDetailProps = {
   canEdit?: boolean;
 };
 
-export function Courses({ course, authorNickname, location, canEdit = false }: CoursesDetailProps) {
+export function CoursesDetail({
+  course,
+  authorNickname,
+  location,
+  canEdit = false,
+}: CoursesDetailProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const distanceText = formatCourseDistanceKm(course.distance_meters);
@@ -244,4 +249,4 @@ export function Courses({ course, authorNickname, location, canEdit = false }: C
   );
 }
 
-export default Courses;
+export default CoursesDetail;

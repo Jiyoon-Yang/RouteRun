@@ -95,13 +95,7 @@ export type MypageProps = {
   likedTracks: MypageTrackCardData[];
 };
 
-export default function Mypage({
-  profile,
-  myRoutes,
-  likedRoutes,
-  myTracks,
-  likedTracks,
-}: MypageProps) {
+export function Mypage({ profile, myRoutes, likedRoutes, myTracks, likedTracks }: MypageProps) {
   const { linkGoogle, isPending: isLinkGooglePending } = useLinkGoogle({ returnTo: '/mypage' });
   const { activeTab, setTab } = useMyPageTabs();
   const allRouteLikeCounts = useMemo(

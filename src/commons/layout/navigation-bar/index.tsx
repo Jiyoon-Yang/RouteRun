@@ -107,5 +107,3 @@ export function NavigationBar({
     </nav>
   );
 }
-
-export default NavigationBar;

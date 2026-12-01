@@ -45,5 +45,3 @@ export function AddtionalText({
     </p>
   );
 }
-
-export default AddtionalText;

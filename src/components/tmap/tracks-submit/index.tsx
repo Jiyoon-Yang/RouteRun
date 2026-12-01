@@ -18,7 +18,7 @@ type TrackSubmitMapProps = {
   onSaveTrack?: (payload: SaveTrackPayload) => void;
 };
 
-export default function TmapTrackSubmit({ onSaveTrack }: TrackSubmitMapProps) {
+export function TmapTrackSubmit({ onSaveTrack }: TrackSubmitMapProps) {
   const mapContainerId = useId().replace(/:/g, '-');
   const mapContainerIdRef = useRef(`tmap-track-submit-${mapContainerId}`);
   const [isDistanceFocused, setIsDistanceFocused] = useState(false);

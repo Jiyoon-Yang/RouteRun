@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { ROUTES } from '@/commons/constants/url';
-import TrackSubmit from '@/components/tracks-submit';
+import { TrackSubmit } from '@/components/tracks-submit';
 import { requireUser } from '@/lib/supabase/require-user';
 import { isGuestWriteLimitReached } from '@/services/user/userService';
 

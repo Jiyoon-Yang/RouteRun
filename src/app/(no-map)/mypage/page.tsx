@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { ROUTES } from '@/commons/constants/url';
-import Mypage from '@/components/mypage';
+import { Mypage } from '@/components/mypage';
 import { requireUser } from '@/lib/supabase/require-user';
 import { getMypagePageData } from '@/services/user/userService';
 

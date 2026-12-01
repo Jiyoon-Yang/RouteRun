@@ -8,6 +8,24 @@
   background: var(--color-white-500);
 }
 
+/* 안내 문구(NoticeMessagePage) */
+.messageBody {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 16px 32px;
+  overflow-y: auto;
+}
+
+.message {
+  margin: 0;
+  color: var(--color-dark_grey-400);
+  font-family: var(--typography-body-2-ko-mobile-regular-font-family);
+  font-size: var(--typography-body-2-ko-mobile-regular-font-size);
+  font-weight: var(--typography-body-2-ko-mobile-regular-font-weight);
+  line-height: var(--typography-body-2-ko-mobile-regular-line-height);
+  letter-spacing: var(--typography-body-2-ko-mobile-regular-letter-spacing);
+}
+
 .list {
   flex: 1;
   min-height: 0;

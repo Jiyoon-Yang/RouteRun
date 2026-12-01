@@ -2,7 +2,7 @@
 
 import { Modal } from '@/commons/components/modal';
 
-import { useNicknameEdit } from './hooks/useNicknameEdit';
+import { useNicknameEdit } from '../hooks/useNicknameEdit';
 
 type ProfileEditModalProps = {
   initialNickname: string;

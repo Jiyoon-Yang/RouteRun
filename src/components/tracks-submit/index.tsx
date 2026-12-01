@@ -6,14 +6,14 @@ import { useRef } from 'react';
 
 import { Button } from '@/commons/components/button';
 import { Icon } from '@/commons/components/icons';
-import Input from '@/commons/components/input';
+import { Input } from '@/commons/components/input';
 import { Label } from '@/commons/components/input/label';
 import { Spinner } from '@/commons/components/spinner';
-import Tooltip from '@/commons/components/tooltip';
+import { Tooltip } from '@/commons/components/tooltip';
 import { Header } from '@/commons/layout/header';
 import { useModal } from '@/commons/providers/modal/modal.provider';
-import TmapTrackDetail from '@/components/tmap/track-detail';
-import TmapTrackSubmit from '@/components/tmap/tracks-submit';
+import { TmapTrackDetail } from '@/components/tmap/tracks-detail';
+import { TmapTrackSubmit } from '@/components/tmap/tracks-submit';
 import type { TrackDetailPayload } from '@/services/track/trackDetailService';
 
 import { MAX_TRACK_SUBMIT_IMAGES, useTrackSubmit } from './hooks/useTrackSubmit';
@@ -44,7 +44,7 @@ interface TrackSubmitProps {
   initialData?: TrackDetailPayload;
 }
 
-export default function TrackSubmit({ mode, trackId, initialData }: TrackSubmitProps) {
+export function TrackSubmit({ mode, trackId, initialData }: TrackSubmitProps) {
   const router = useRouter();
   const { openModal } = useModal();
 

@@ -57,5 +57,3 @@ export const Placeholder = forwardRef<HTMLInputElement, PlaceholderProps>(functi
     </div>
   );
 });
-
-export default Placeholder;

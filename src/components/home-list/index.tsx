@@ -167,7 +167,5 @@ export function HomeList({
   );
 }
 
-export default HomeList;
-
 export type { SheetPositionPayload };
 export type { HomeListSortMode } from './utils/sort-home-list';

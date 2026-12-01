@@ -54,5 +54,3 @@ export function Layout({ children, hasWrittenItem = false }: LayoutProps) {
     </div>
   );
 }
-
-export default Layout;

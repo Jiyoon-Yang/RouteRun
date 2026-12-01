@@ -72,5 +72,3 @@ export function NavigationItem(props: NavigationItemProps) {
     </button>
   );
 }
-
-export default NavigationItem;

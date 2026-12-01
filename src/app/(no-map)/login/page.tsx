@@ -1,5 +1,5 @@
 import { isSafeRelativePath } from '@/commons/utils/safe-path';
-import Login from '@/components/login';
+import { Login } from '@/components/login';
 
 function safeReturnPath(target: string | string[] | undefined): string {
   const value = Array.isArray(target) ? target[0] : target;

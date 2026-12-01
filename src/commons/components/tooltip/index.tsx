@@ -8,7 +8,7 @@ interface TooltipProps {
   className?: string;
 }
 
-export default function Tooltip({ content, children, className }: TooltipProps) {
+export function Tooltip({ content, children, className }: TooltipProps) {
   const rootClassName = [styles.root, className ?? ''].filter(Boolean).join(' ');
 
   return (

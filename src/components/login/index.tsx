@@ -67,7 +67,7 @@ const GoogleIcon = () => (
   </svg>
 );
 
-export default function Login({ returnTo = '/' }: LoginProps) {
+export function Login({ returnTo = '/' }: LoginProps) {
   const { trigger: googleLogin, isPending: isGooglePending } = useGoogleLogin({ returnTo });
   const { trigger: anonymousLogin, isLoading: isGuestPending } = useAnonymousLogin({ returnTo });
   const isBusy = isGooglePending || isGuestPending;

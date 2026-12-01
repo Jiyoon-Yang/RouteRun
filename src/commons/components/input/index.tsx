@@ -146,8 +146,6 @@ export const Input = {
   AddtionalText: InputAddtionalText,
 } as const;
 
-export default Input;
-
 export type { AddtionalTextState } from './addtional_text';
 export type { LabelType } from './label';
 export type { PlaceholderProps } from './placeholder';

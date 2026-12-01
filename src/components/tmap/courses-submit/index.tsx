@@ -18,7 +18,7 @@ type CourseSubmitMapProps = {
   onSaveRoute?: (payload: SaveRoutePayload) => void;
 };
 
-export default function TmapCourseSubmit({ onSaveRoute }: CourseSubmitMapProps) {
+export function TmapCourseSubmit({ onSaveRoute }: CourseSubmitMapProps) {
   const mapContainerId = useId().replace(/:/g, '-');
   const mapContainerIdRef = useRef(`tmap-course-submit-${mapContainerId}`);
 

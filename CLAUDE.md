@@ -117,7 +117,7 @@ GA_ID=                           # 선택. GA4 측정 ID. Vercel Production에�
 
 - **스타일:** 컴포넌트별 CSS Modules; 인라인 스타일 금지. 색상·타이포그래피 등 상수는 `src/commons/constants/`에 위치.
 - **경로 별칭:** `@/*` → `src/*`
-- **컴포넌트:** 스타일(`.module.css`)과 컴포넌트 전용 훅(`hooks/`)·유틸(`utils/`)을 같은 디렉토리에 둔다. 스토리(`.stories.tsx`)는 `commons/` 공통 컴포넌트와 레이아웃에만 있다. 기능 화면에 새로 만들 때도 같은 디렉토리에 둔다.
+- **컴포넌트:** 스타일(`.module.css`)과 컴포넌트 전용 훅(`hooks/`)·유틸(`utils/`)을 같은 디렉토리에 둔다. 스토리(`.stories.tsx`)는 `commons/` 공통 컴포넌트와 레이아웃에만 있다. 기능 화면에 새로 만들 때도 같은 디렉토리에 둔다. 하위 컴포넌트는 `<이름>/index.tsx` 폴더로 만든다(`mypage/route-card/`). 지도 컴포넌트 폴더는 화면 폴더와 같은 이름(`components/courses-detail` ↔ `components/tmap/courses-detail`). 내보내기는 이름 내보내기만 쓴다(ESLint `import/no-default-export`, `src/app`의 Next 파일·스토리 제외).
 - **React Strict Mode** 비활성화 (`next.config.mjs`).
 - `console.log` 금지·import 순서는 ESLint가 강제하고 lint는 경고도 실패로 본다(`--max-warnings 0`). 사용자 앱·어드민 둘 다 같다.
 - `'use client'`는 상호작용이 필요한 가장 작은 컴포넌트에만 붙이고 상위로 끌어올리지 않는다.

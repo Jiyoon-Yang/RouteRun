@@ -78,7 +78,7 @@ printf "GOOGLE_SERVICE_ACCOUNT_JSON='%s'\n" "$(node -p 'JSON.stringify(require(p
 
 신규 가입 옆 "가입 경로" 카드도 같은 서비스 계정과 `GA4_PROPERTY_ID`로 읽는다(1시간 캐시). 사용자 앱이 가입 직후 보내는 GA `sign_up` 이벤트를 처음 들어온 소스(`firstUserSource`)와 가입 방식(`method`: `google`·`guest`)별로 센다. `method`는 GA4 기본 측정기준이라 맞춤 측정기준 등록이 필요 없다. 사용자 앱이 가입을 처리하면서 1분짜리 `ga_signup` 쿠키를 남기고, 다음 화면의 `GaSignupEvent`가 이벤트를 보낸 뒤 쿠키를 지운다. 구글은 계정이 만들어진 지 1분 안의 로그인만, 게스트 → 구글 연동은 세지 않는다. 사용자 앱 배포 이후 가입부터 쌓이고, 광고 차단을 쓰는 사람은 빠진다.
 
-KPI 아래 DAU·MAU 카드도 같은 서비스 계정과 `GA4_PROPERTY_ID`로 읽는다(1시간 캐시). GA4 `active1DayUsers`(어제 DAU)·`active28DayUsers`(어제까지 28일 MAU)다. 사용자 앱이 GA에 user_id를 보내지 않아 로그인 계정이 아니라 방문 브라우저 기준이고(비로그인 방문 포함, 기기를 바꾸면 따로 센다), 광고 차단을 쓰는 사람은 빠진다.
+KPI 아래 DAU·MAU 카드도 같은 서비스 계정과 `GA4_PROPERTY_ID`로 읽는다(1시간 캐시). GA4 `active1DayUsers`(어제 DAU)·`active28DayUsers`(어제까지 28일 MAU)다. 카드에 GA4 속성 시간대 기준 날짜(`11/30`, `11/3 ~ 11/30`)를 같이 보여 준다. 사용자 앱이 GA에 user_id를 보내지 않아 로그인 계정이 아니라 방문 브라우저 기준이고(비로그인 방문 포함, 기기를 바꾸면 따로 센다), 광고 차단을 쓰는 사람은 빠진다.
 
 네이버 서치어드바이저는 통계 API를 찾지 못해 카드에 콘솔 링크만 둔다. 네이버에서 들어온 방문은 GA4 기준(`naver / organic`)으로 "검색엔진별 방문"에 나온다. 네이버 앱 안의 브라우저에서 들어온 방문은 직접 방문으로 잡혀서 실제보다 적게 보일 수 있다.
 

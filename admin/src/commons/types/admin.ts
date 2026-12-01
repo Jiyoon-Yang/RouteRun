@@ -214,5 +214,5 @@ export type SearchStats = {
 // 대시보드 가입 경로 카드. GA4 sign_up 이벤트를 처음 들어온 소스·가입 방식별로 센 값.
 export type SignupSource = { source: string; google: number; guest: number }
 
-/** 어제 기준 GA4 활성 사용자. mau는 어제까지 28일. */
-export type ActiveUsers = { dau: number; mau: number }
+/** 어제 기준 GA4 활성 사용자. mau는 어제까지 28일. date는 GA4가 준 어제 날짜(YYYYMMDD), 방문이 없으면 null. */
+export type ActiveUsers = { dau: number; mau: number; date: string | null }

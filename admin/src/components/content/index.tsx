@@ -1,68 +1,23 @@
 "use client"
 
-import { EyeIcon, EyeOffIcon, MoreHorizontalIcon } from "lucide-react"
-import Image from "next/image"
 import { useState } from "react"
 
 import { PageNav } from "@/commons/components/page-nav"
 import { ReasonDialog } from "@/commons/components/reason-dialog"
-import { SearchInput } from "@/commons/components/search-input"
-import { Badge } from "@/commons/components/ui/badge"
-import { Button } from "@/commons/components/ui/button"
-import { Checkbox } from "@/commons/components/ui/checkbox"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/commons/components/ui/dropdown-menu"
 import {
   Empty,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@/commons/components/ui/empty"
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/commons/components/ui/select"
-import { Skeleton } from "@/commons/components/ui/skeleton"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/commons/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@/commons/components/ui/tabs"
-import { CONTENT_PAGE_SIZE, REGION_GROUPS } from "@/commons/constants/content"
+import { CONTENT_PAGE_SIZE } from "@/commons/constants/content"
 import { useDebouncedQuery } from "@/commons/hooks/use-debounced-query"
-import type {
-  ContentFilters,
-  ContentKind,
-  Content,
-} from "@/commons/types/admin"
-import { formatDate, formatDistance } from "@/commons/utils/format"
-import { extractImagePath } from "@/commons/utils/storage"
+import type { ContentFilters, ContentKind } from "@/commons/types/admin"
 
+import { ContentTable } from "./content-table"
 import { ContentDetailSheet } from "./detail-sheet"
 import { useContents } from "./hooks/use-contents"
-
-const VISIBILITY = [
-  { label: "공개·숨김 전체", value: "all" },
-  { label: "공개만", value: "visible" },
-  { label: "숨김만", value: "hidden" },
-]
-
-const REGIONS = [
-  { label: "모든 지역", value: "all" },
-  ...REGION_GROUPS.map(({ label }) => ({ label, value: label })),
-]
+import { ContentToolbar } from "./toolbar"
 
 export function ContentPage() {
   const [kind, setKind] = useState<ContentKind>("course")
@@ -93,8 +48,6 @@ export function ContentPage() {
   // 마지막 페이지 글을 모두 숨기거나 해제해 페이지가 사라지면, 남은 마지막 페이지로 옮긴다.
   const lastPage = Math.max(1, pageCount)
   if (contents && !isLoading && page > lastPage) setPage(lastPage)
-  const allChecked =
-    list.length > 0 && list.every((content) => selected.includes(content.id))
   const label = kind === "course" ? "코스" : "트랙"
   // 목록에서 찾아 숨김·해제 뒤 다시 받은 상태가 바로 보이게 한다. 필터에서 빠지면 패널이 닫힌다.
   const detail = list.find((content) => content.id === detailId) ?? null
@@ -124,162 +77,43 @@ export function ContentPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3">
-        <Tabs
-          value={kind}
-          onValueChange={(value) => {
-            setKind(value as ContentKind)
-            resetView()
-          }}
-        >
-          <TabsList>
-            <TabsTrigger value="course">코스</TabsTrigger>
-            <TabsTrigger value="track">트랙</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <SearchInput
-          className="w-64"
-          placeholder={`${label} 제목 검색`}
-          value={input}
-          maxLength={100}
-          onChange={(event) => setInput(event.target.value)}
-        />
-        <Select
-          items={REGIONS}
-          value={region}
-          onValueChange={(value) => {
-            setRegion(value as string)
-            resetView()
-          }}
-        >
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {REGIONS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <Select
-          items={VISIBILITY}
-          value={visibility}
-          onValueChange={(value) => {
-            setVisibility(value as ContentFilters["visibility"])
-            resetView()
-          }}
-        >
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {VISIBILITY.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        {selected.length > 0 && (
-          <div className="ml-auto flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              {selected.length}개 선택
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => unhide(selected)}
-            >
-              <EyeIcon data-icon="inline-start" />
-              숨김 해제
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => setHideTargets(selected)}
-            >
-              <EyeOffIcon data-icon="inline-start" />
-              숨김
-            </Button>
-          </div>
-        )}
-      </div>
+      <ContentToolbar
+        kind={kind}
+        label={label}
+        search={input}
+        region={region}
+        visibility={visibility}
+        selectedCount={selected.length}
+        onKindChange={(value) => {
+          setKind(value)
+          resetView()
+        }}
+        onSearchChange={setInput}
+        onRegionChange={(value) => {
+          setRegion(value)
+          resetView()
+        }}
+        onVisibilityChange={(value) => {
+          setVisibility(value)
+          resetView()
+        }}
+        onUnhideSelected={() => unhide(selected)}
+        onHideSelected={() => setHideTargets(selected)}
+      />
 
       {contents && (
         <p className="text-sm text-muted-foreground">총 {total}개</p>
       )}
-      <div className="rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-10">
-                <Checkbox
-                  aria-label="전체 선택"
-                  checked={allChecked}
-                  onCheckedChange={(checked) =>
-                    setSelected(
-                      checked ? list.map((content) => content.id) : []
-                    )
-                  }
-                />
-              </TableHead>
-              <TableHead>{label}</TableHead>
-              <TableHead>작성자</TableHead>
-              <TableHead>지역</TableHead>
-              <TableHead className="text-right">거리</TableHead>
-              <TableHead className="text-right">좋아요</TableHead>
-              <TableHead className="text-right">등록일</TableHead>
-              <TableHead>상태</TableHead>
-              <TableHead className="w-10" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading &&
-              Array.from({ length: 6 }, (_, index) => (
-                <TableRow key={index}>
-                  <TableCell colSpan={9}>
-                    <Skeleton className="h-10 w-full" />
-                  </TableCell>
-                </TableRow>
-              ))}
-            {!isLoading && list.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9}>
-                  <Empty>
-                    <EmptyHeader>
-                      <EmptyTitle>해당하는 글이 없습니다</EmptyTitle>
-                    </EmptyHeader>
-                  </Empty>
-                </TableCell>
-              </TableRow>
-            )}
-            {!isLoading &&
-              list.map((content) => (
-                <ContentRow
-                  key={content.id}
-                  content={content}
-                  checked={selected.includes(content.id)}
-                  onCheckedChange={(checked) =>
-                    setSelected((ids) =>
-                      checked
-                        ? [...ids, content.id]
-                        : ids.filter((id) => id !== content.id)
-                    )
-                  }
-                  onOpen={() => setDetailId(content.id)}
-                  onHide={() => setHideTargets([content.id])}
-                  onUnhide={() => unhide([content.id])}
-                />
-              ))}
-          </TableBody>
-        </Table>
-      </div>
+      <ContentTable
+        label={label}
+        list={list}
+        isLoading={isLoading}
+        selected={selected}
+        setSelected={setSelected}
+        onOpen={setDetailId}
+        onHide={(id) => setHideTargets([id])}
+        onUnhide={(id) => unhide([id])}
+      />
       <PageNav
         page={page}
         pageCount={pageCount}
@@ -322,134 +156,5 @@ export function ContentPage() {
         }}
       />
     </>
-  )
-}
-
-function ContentRow({
-  content,
-  checked,
-  onCheckedChange,
-  onOpen,
-  onHide,
-  onUnhide,
-}: {
-  content: Content
-  checked: boolean
-  onCheckedChange: (checked: boolean) => void
-  onOpen: () => void
-  onHide: () => void
-  onUnhide: () => void
-}) {
-  // 다른 호스트 URL은 next/image가 거부하고, 불러오면 관리자 IP도 남아서 로고로 대신한다.
-  const thumbnail = content.imageUrls.find((url) => extractImagePath(url))
-
-  return (
-    <TableRow
-      data-state={checked ? "selected" : undefined}
-      className="cursor-pointer"
-      onClick={onOpen}
-    >
-      {/* 체크·메뉴 칸을 누를 때는 패널을 열지 않는다. */}
-      <TableCell onClick={(event) => event.stopPropagation()}>
-        <Checkbox
-          aria-label={`${content.title} 선택`}
-          checked={checked}
-          onCheckedChange={onCheckedChange}
-        />
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-3">
-          <div className="relative size-10 shrink-0 overflow-hidden rounded-md">
-            {thumbnail ? (
-              <Image
-                src={thumbnail}
-                alt=""
-                fill
-                sizes="40px"
-                className="object-cover"
-              />
-            ) : (
-              // 사진 없는 글이 대부분이라 사용자 앱 카드처럼 로고로 채운다.
-              <div className="flex size-full items-center justify-center bg-muted">
-                <Image
-                  src="/logo.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="dark:hidden"
-                />
-                {/* 로고 본체가 거의 검정이라 다크 모드 배경에 묻혀서 흰색 판을 쓴다. */}
-                <Image
-                  src="/logo-dark.svg"
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="hidden dark:block"
-                />
-              </div>
-            )}
-          </div>
-          <div className="flex max-w-72 flex-col">
-            {/* 행 클릭과 같은 동작. 키보드로도 패널을 열 수 있게 버튼으로 둔다. */}
-            <button
-              type="button"
-              className="truncate text-left font-medium hover:underline"
-              onClick={(event) => {
-                event.stopPropagation()
-                onOpen()
-              }}
-            >
-              {content.title}
-            </button>
-            <span className="truncate text-xs text-muted-foreground">
-              {content.description || "설명 없음"}
-            </span>
-          </div>
-        </div>
-      </TableCell>
-      <TableCell>
-        {content.author.nickname}
-        {content.author.isAnonymous && (
-          <span className="text-muted-foreground"> · 게스트</span>
-        )}
-      </TableCell>
-      <TableCell>{content.region ?? "—"}</TableCell>
-      <TableCell className="text-right tabular-nums">
-        {formatDistance(content.distanceMeters)}
-      </TableCell>
-      <TableCell className="text-right tabular-nums">{content.likes}</TableCell>
-      <TableCell className="text-right text-muted-foreground tabular-nums">
-        {formatDate(content.createdAt)}
-      </TableCell>
-      <TableCell>
-        {content.isHidden ? (
-          <Badge variant="destructive">숨김</Badge>
-        ) : (
-          <Badge variant="outline">공개</Badge>
-        )}
-      </TableCell>
-      <TableCell onClick={(event) => event.stopPropagation()}>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={<Button variant="ghost" size="icon-sm" aria-label="작업" />}
-          >
-            <MoreHorizontalIcon />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {content.isHidden ? (
-              <DropdownMenuItem onClick={onUnhide}>
-                <EyeIcon />
-                숨김 해제
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem variant="destructive" onClick={onHide}>
-                <EyeOffIcon />
-                숨김
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </TableCell>
-    </TableRow>
   )
 }

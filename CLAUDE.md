@@ -86,7 +86,7 @@ cd admin && npm run lint && npm run typecheck
 - `users`: `id, nickname, profile_image_url, is_anonymous, created_at`
 - `routes`: `id, user_id, title, description, distance_meters, path_data (JSON), is_round_trip (boolean), start_lat, start_lng, start_address_region, image_urls, likes_count, is_hidden, created_at, updated_at`
 - `route_likes`: 복합키 `(user_id, route_id)`, `created_at`
-- `places` (트랙. 2026-12 `tracks`에서 이름 변경, 전환 기간에는 옛 이름 `tracks` view가 남아 있다): `id, user_id, title, description, distance_meters, start_lat, start_lng, start_address_region, image_urls, likes_count, is_hidden, created_at, updated_at` (routes와 달리 `path_data` 없음)
+- `places` (트랙. 2026-12 `tracks`에서 이름 변경. 코드의 `Track` 이름·`/tracks` URL·`track_likes`는 그대로): `id, user_id, title, description, distance_meters, start_lat, start_lng, start_address_region, image_urls, likes_count, is_hidden, created_at, updated_at` (routes와 달리 `path_data` 없음)
 - `track_likes`: 복합키 `(user_id, track_id)`, `created_at`
 - `reports`: `id, user_id (탈퇴 시 null), type ('bug'|'inconvenience'|'suggestion'|'content'), content, target_type ('route'|'track', content일 때만), target_id, status ('open'|'in_progress'|'resolved', 기본 'open'), admin_note, handled_at, created_at` — Service Role 클라이언트로만 읽고 쓴다(anon·authenticated 정책·권한 없음). `status`·`admin_note`·`handled_at`은 어드민 제보 처리함이 쓴다
 - `admin_logs`: `id, admin_id (auth.users), action, target, reason, created_at` — 어드민 조치 기록. RLS 정책 없음(Service Role 전용)

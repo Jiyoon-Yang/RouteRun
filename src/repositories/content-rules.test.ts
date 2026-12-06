@@ -42,7 +42,7 @@ describe('홈 지도는 숨긴 글을 직접 뺀다 (RLS는 작성자 본인에�
 
   it.each([
     ['routes', () => getHomeRoutesByViewport(VIEWPORT)],
-    ['tracks', () => getHomeTracksByViewport(VIEWPORT)],
+    ['places', () => getHomeTracksByViewport(VIEWPORT)],
   ])('%s 뷰포트 조회에 is_hidden = false 조건이 있다', async (table, fetchHome) => {
     const query = recordQuery({ data: [], error: null });
     vi.mocked(createClient).mockReturnValue(query.client);
@@ -84,7 +84,7 @@ describe('작성자 수정은 grant된 컬럼만 보낸다 (is_hidden을 풀지 
 
   it.each([
     ['routes', (client: never) => updateCourse(client, { ...params, courseId: 'c1' })],
-    ['tracks', (client: never) => updateTrack(client, { ...params, trackId: 't1' })],
+    ['places', (client: never) => updateTrack(client, { ...params, trackId: 't1' })],
   ])('%s UPDATE payload ⊆ 마이그레이션 grant 컬럼', async (table, update) => {
     const granted = grantedUpdateColumns(table);
     expect(granted).not.toContain('is_hidden');

@@ -12,7 +12,7 @@ import {
   type ContentRow,
 } from "@/repositories/content.repository"
 
-const TABLE = { course: "routes", track: "tracks" } as const
+const TABLE = { course: "routes", track: "places" } as const
 const LABEL: Record<ContentKind, string> = { course: "코스", track: "트랙" }
 
 const toContent =

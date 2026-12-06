@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
 
-export type ContentTable = "routes" | "tracks"
+export type ContentTable = "routes" | "places"
 
 export type RecentContentRow = {
   id: string

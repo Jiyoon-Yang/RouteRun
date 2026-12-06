@@ -12,7 +12,7 @@ export async function getHomeTracksByViewport(viewport: RouteViewport): Promise<
   const maxLng = Math.max(viewport.northEastLng, viewport.southWestLng);
 
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select(TRACK_SELECT)
     // RLS는 숨긴 글을 작성자 본인에게 내려주므로 홈 지도에서는 직접 뺀다.
     .eq('is_hidden', false)

@@ -27,7 +27,7 @@ async function countTotals(supabase: SupabaseClient, since?: string) {
     countRows(supabase, "users", { since, isAnonymous: false }),
     countRows(supabase, "users", { since, isAnonymous: true }),
     countRows(supabase, "routes", { since, isHidden: false }),
-    countRows(supabase, "tracks", { since, isHidden: false }),
+    countRows(supabase, "places", { since, isHidden: false }),
   ])
   return { users: google + guests, google, guests, courses, tracks }
 }
@@ -70,13 +70,13 @@ async function fetchDashboardStats(): Promise<DashboardStats> {
     countTotals(supabase),
     countTotals(supabase, new Date(now - 7 * DAY).toISOString()),
     countRows(supabase, "routes", { isHidden: true }),
-    countRows(supabase, "tracks", { isHidden: true }),
+    countRows(supabase, "places", { isHidden: true }),
     // 첫 버킷(29일 전 KST 날짜)의 0시부터 다 받도록 하루 더 넉넉히
     fetchSignupsSince(supabase, new Date(now - DAYS * DAY).toISOString()),
     fetchRegions(supabase, "routes"),
-    fetchRegions(supabase, "tracks"),
+    fetchRegions(supabase, "places"),
     fetchRecentContents(supabase, "routes", RECENT),
-    fetchRecentContents(supabase, "tracks", RECENT),
+    fetchRecentContents(supabase, "places", RECENT),
   ])
 
   const daily = new Map(

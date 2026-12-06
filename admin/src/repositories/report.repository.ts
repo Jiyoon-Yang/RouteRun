@@ -103,7 +103,7 @@ export async function fetchContentCounts(
   if (userIds.length === 0) return counts
 
   const [routes, tracks] = await Promise.all(
-    (["routes", "tracks"] as const).map(async (table) => {
+    (["routes", "places"] as const).map(async (table) => {
       const { data, error } = await supabase
         .from(table)
         .select("user_id")

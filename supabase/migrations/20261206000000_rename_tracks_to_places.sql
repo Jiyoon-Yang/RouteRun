@@ -61,4 +61,7 @@ begin
 end;
 $$;
 
+-- API(PostgREST)가 바뀐 테이블·view 관계를 바로 읽게 한다. 커밋될 때 전달된다
+notify pgrst, 'reload schema';
+
 commit;

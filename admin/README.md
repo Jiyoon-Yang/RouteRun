@@ -46,7 +46,7 @@ src/
 | 관리자 로그인 | `/login` | 중앙 카드 | `admins` 테이블 |
 | 대시보드 | `/` | 지표 중심 | 없음 |
 | 제보 처리함 | `/reports` | 메일함 2단 | `reports.status`, `admin_note`, `handled_at` |
-| 코스·트랙 관리 | `/content` | 데이터 테이블 | `routes`·`tracks`.`is_hidden` + RLS SELECT 정책 |
+| 코스·트랙 관리 | `/content` | 데이터 테이블 | `routes`·`places`.`is_hidden` + RLS SELECT 정책 |
 | 유저 관리 | `/users` | 목록 + 프로필 패널 | `user_suspensions` 테이블 + RESTRICTIVE RLS 정책 |
 | 공지 관리 | `/notices` | 목록 + 작성 다이얼로그 | `notices` 테이블 |
 | 이미지 검수 | `/images` | 갤러리 그리드 | 없음 |

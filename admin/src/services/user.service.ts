@@ -73,7 +73,7 @@ export async function getUserDetail(userId: string): Promise<UserDetail> {
     await Promise.all([
       fetchAuthUser(supabase, userId),
       fetchUserContents(supabase, "routes", userId, USER_RECENT_LIMIT),
-      fetchUserContents(supabase, "tracks", userId, USER_RECENT_LIMIT),
+      fetchUserContents(supabase, "places", userId, USER_RECENT_LIMIT),
       countUserLikes(supabase, userId),
       fetchUserReports(supabase, userId, USER_RECENT_LIMIT),
       fetchActiveSuspensions(supabase, [userId]),

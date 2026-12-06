@@ -21,7 +21,7 @@ export async function createTrack(
   params: InsertTrackParams,
 ): Promise<{ data: Track | null; error: Error | null }> {
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .insert(params)
     .select(TRACK_SELECT)
     .single()
@@ -49,7 +49,7 @@ export async function getTrackImageUrls(
   userId: string,
 ): Promise<{ data: string[] | null; error: Error | null }> {
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select('image_urls')
     .eq('id', trackId)
     .eq('user_id', userId)
@@ -69,7 +69,7 @@ export async function updateTrack(
   const { trackId, userId, title, description, image_urls } = params;
 
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .update({
       title,
       description,
@@ -94,7 +94,7 @@ export async function deleteTrack(trackId: string, userId: string): Promise<stri
   const supabase = createClient();
 
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .delete()
     .eq('id', trackId)
     .eq('user_id', userId)
@@ -117,7 +117,7 @@ export async function getTracksByUserId(
   userId: string,
 ): Promise<{ data: Track[]; error: Error | null }> {
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select(TRACK_SELECT)
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
@@ -131,7 +131,7 @@ export async function getTracksByUserId(
 }
 
 type LikedTrackJoinRow = {
-  tracks: TrackRow | TrackRow[] | null;
+  places: TrackRow | TrackRow[] | null;
 };
 
 export async function getLikedTracksByUserId(
@@ -140,7 +140,7 @@ export async function getLikedTracksByUserId(
 ): Promise<{ data: Track[]; error: Error | null }> {
   const { data, error } = await supabase
     .from('track_likes')
-    .select(`tracks!inner(${TRACK_SELECT})`)
+    .select(`places!inner(${TRACK_SELECT})`)
     .eq('user_id', userId)
     .returns<LikedTrackJoinRow[]>();
 
@@ -150,7 +150,7 @@ export async function getLikedTracksByUserId(
 
   const trackRows: TrackRow[] = [];
   for (const row of data ?? []) {
-    const nested = row.tracks;
+    const nested = row.places;
     if (Array.isArray(nested)) {
       trackRows.push(...nested);
     } else if (nested) {
@@ -164,7 +164,7 @@ export async function getLikedTracksByUserId(
 export async function getTrackCountByUserId(userId: string): Promise<number> {
   const supabase = createClient();
   const { count, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select('*', { count: 'exact', head: true })
     .eq('user_id', userId);
 
@@ -202,7 +202,7 @@ export async function deleteTrackLike(
 }
 
 /**
- * `tracks.likes_count`를 조회한다. 이 값은 DB 트리거(`sync_track_likes_count`)가
+ * `places.likes_count`를 조회한다. 이 값은 DB 트리거(`sync_track_likes_count`)가
  * `track_likes` insert/delete에 맞춰 자동으로 갱신하므로 여기서는 읽기만 한다.
  */
 export async function getTrackLikesCount(
@@ -210,7 +210,7 @@ export async function getTrackLikesCount(
   trackId: string,
 ): Promise<{ count: number | null; error: Error | null }> {
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select('likes_count')
     .eq('id', trackId)
     .single();
@@ -230,7 +230,7 @@ export async function getTrackSitemapEntries(): Promise<
 
   // shortcut: Supabase 기본 max-rows(1000)까지만 조회됨(최신순이라 오래된 트랙부터 빠짐), 1000개를 넘으면 range()로 페이지네이션
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select('id, updated_at, created_at')
     .order('created_at', { ascending: false })
     .returns<{ id: string; updated_at: string | null; created_at: string | null }[]>();

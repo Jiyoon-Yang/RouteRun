@@ -9,7 +9,7 @@ export async function getTrackById(
   trackId: string,
 ): Promise<{ data: Track | null; error: Error | null }> {
   const { data, error } = await supabase
-    .from('tracks')
+    .from('places')
     .select(TRACK_SELECT)
     .eq('id', trackId)
     .maybeSingle<TrackRow>();
